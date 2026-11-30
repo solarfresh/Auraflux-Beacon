@@ -13,6 +13,7 @@ export interface UpdateNodeRequest {
   label?: string;
   type?: NodeType;
   content?: string;
+  position?: Point2D;
 }
 
 export interface CreateEdgeRequest {

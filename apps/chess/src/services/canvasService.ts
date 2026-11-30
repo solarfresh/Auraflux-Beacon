@@ -75,7 +75,7 @@ export class CanvasService {
 
   public async addNode(
     instanceId: ID | undefined,
-    addNodeToContext: (node: ConceptualNode) => void,
+    addNodeToContext: (node: ConceptualNode) => ConceptualNode,
     removeNodeFromContext: (id: ID) => void
   ): Promise<void> {
     const tempId = `temp-${Date.now()}`;
@@ -87,11 +87,11 @@ export class CanvasService {
       status: 'DRAFT'
     };
 
-    addNodeToContext(newNode);
+    const resolvedNode = addNodeToContext(newNode) || newNode;
 
     try {
       this.setCanvasId(instanceId || 'default-canvas');
-      const createdNode = await this.createNode(newNode);
+      const createdNode = await this.createNode(resolvedNode);
 
       if (createdNode) {
         removeNodeFromContext(tempId);
@@ -106,7 +106,7 @@ export class CanvasService {
   public async duplicateNode(
     node: ConceptualNode,
     instanceId: ID | undefined,
-    addNodeToContext: (node: ConceptualNode) => void,
+    addNodeToContext: (node: ConceptualNode) => ConceptualNode,
     removeNodeFromContext: (id: ID) => void
   ): Promise<void> {
     const tempId = `temp-${Date.now()}`;
@@ -121,11 +121,11 @@ export class CanvasService {
       status: 'DRAFT'
     };
 
-    addNodeToContext(duplicatedNode);
+    const resolvedNode = addNodeToContext(duplicatedNode) || duplicatedNode;
 
     try {
       this.setCanvasId(instanceId || 'default-canvas');
-      const createdNode = await this.createNode(duplicatedNode);
+      const createdNode = await this.createNode(resolvedNode);
 
       if (createdNode) {
         removeNodeFromContext(tempId);
@@ -308,7 +308,7 @@ export class CanvasService {
   public handleWebSocketMessage(
     message: NodeOperatorWebSocketEvent,
     instanceId: ID,
-    addNodeToContext: (node: ConceptualNode) => void,
+    addNodeToContext: (node: ConceptualNode) => ConceptualNode,
     addEdgeToContext: (edge: ConceptualEdge) => void
   ) {
     try {
@@ -318,6 +318,14 @@ export class CanvasService {
           if (eventPayload.persisted_nodes) {
             eventPayload.persisted_nodes.forEach((node: ConceptualNode) => {
               addNodeToContext(node);
+              const resolvedNode = addNodeToContext(node)
+
+              if (resolvedNode.position && (!node.position ||
+                node.position.x !== resolvedNode.position.x ||
+                node.position.y !== resolvedNode.position.y)) {
+                this.updateNode(node.id, { position: resolvedNode.position }, node, (id, n) => {});
+              }
+
             });
           }
           if (eventPayload.persisted_edges) {

@@ -6,6 +6,8 @@
 import type { CanvasViewInstance, ConceptualEdge, ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { ConceptualMapContext } from '@auraflux/shared-core/interfaces/conceptual-map';
+import { ViewportBoundaryError } from '@auraflux/shared-core/errors/canvases';
+import { findNearestEmptyPosition, DEFAULT_NODE_WIDTH, DEFAULT_NODE_HEIGHT } from '@auraflux/shared-core/services/collisionService';
 import { Position } from '@vue-flow/core';
 import { reactive, ref } from 'vue';
 
@@ -33,6 +35,23 @@ export function useConceptualMapContext(): ConceptualMapContext {
   const addNode = (node?: Partial<ConceptualNode>): ConceptualNode => {
     const timestamp = Date.now();
     const id = node?.id || `node-${timestamp}-${Math.floor(Math.random() * 1000)}`;
+
+    const width = node?.size?.width || DEFAULT_NODE_WIDTH;
+    const height = node?.size?.height || DEFAULT_NODE_HEIGHT;
+
+    const viewportX = instance.viewport?.x ?? 0;
+    const viewportY = instance.viewport?.y ?? 0;
+    const rawX = node?.position?.x ?? (-viewportX + 100);
+    const rawY = node?.position?.y ?? (-viewportY + 100);
+
+    const existingNodes = Array.from(instance.conceptualNodes.values());
+    let resolvedPosition: { x: number; y: number };
+    try {
+      resolvedPosition = findNearestEmptyPosition(rawX, rawY, width, height, existingNodes);
+    } catch (e: any) {
+      throw new ViewportBoundaryError(e.message || 'Viewport boundary exceeded during spiral search for empty position.');
+    }
+
     const newNode: ConceptualNode = {
       ...node,
       id,
@@ -50,10 +69,7 @@ export function useConceptualMapContext(): ConceptualMapContext {
           position: Position.Left
         }
       ],
-      position: node?.position || {
-        x: Math.random() * 400 + 50,
-        y: Math.random() * 300 + 50,
-      },
+      position: resolvedPosition,
     };
     instance.conceptualNodes.set(id, newNode);
     return newNode;
@@ -96,6 +112,10 @@ export function useConceptualMapContext(): ConceptualMapContext {
       ...existing,
       ...updatedNode,
       position: updatedNode.position || existing.position,
+      size: updatedNode.size || existing.size,
+      label: updatedNode.label || existing.label,
+      type: updatedNode.type || existing.type,
+      handles: updatedNode.handles || existing.handles,
     };
     instance.conceptualNodes.set(nodeId, merged);
   };
@@ -112,7 +132,6 @@ export function useConceptualMapContext(): ConceptualMapContext {
 
   const updateEdge = (edgeId: ID, updatedEdge: ConceptualEdge) => {
     if (!edgeId || !updatedEdge) return;
-    // Defensive design: constrain weight between 1 and 5
     const validWeight = Math.max(1, Math.min(5, updatedEdge.weight || 1));
     const normalizedEdge = { ...updatedEdge, id: edgeId, weight: validWeight };
 
@@ -158,6 +177,15 @@ export function useConceptualMapContext(): ConceptualMapContext {
     return selectedEdgeId.value === edgeId;
   };
 
+  const setViewport = (viewport?: { x?: number; y?: number; zoom?: number }) => {
+    const x = viewport?.x ?? 0;
+    const y = viewport?.y ?? 0;
+    let zoom = viewport?.zoom ?? 1;
+    if (zoom < 0.1) zoom = 0.1;
+    if (zoom > 10.0) zoom = 10.0;
+    instance.viewport = { x, y, zoom };
+  };
+
   const setGraph = (newGraph: CanvasViewInstance) => {
     Object.assign(instance, newGraph);
   };
@@ -182,6 +210,7 @@ export function useConceptualMapContext(): ConceptualMapContext {
     deselectAll,
     isNodeSelected,
     isEdgeSelected,
+    setViewport,
     setGraph,
   };
 }

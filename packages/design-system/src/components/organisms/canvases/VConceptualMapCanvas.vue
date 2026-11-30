@@ -8,6 +8,8 @@
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
       @pane-click="emit('pane-click')"
+      @move="onViewportChange"
+      @zoom="onViewportChange"
       @connect="onConnect"
       @node-drag-stop="onNodeDragStop"
       @edge-update="onEdgeUpdate"
@@ -72,6 +74,7 @@ const emit = defineEmits<{
   (e: 'node-drag-stop', node: { id: ID; position: { x: number; y: number } }): void;
   (e: 'edge-click', edge: { id: ID }): void;
   (e: 'pane-click'): void;
+  (e: 'viewport-change', viewport: { x: number; y: number; zoom: number }): void;
   (e: 'update:selectedNodeId', id: ID | null): void;
   (e: 'update:selectedEdgeId', id: ID | null): void;
 }>();
@@ -101,6 +104,11 @@ const onNodeDragStop = ({ node }: { node: Node }) => {
 
 const onEdgeUpdate = ({ edge, connection }: { edge: Edge; connection: Connection }) => {
   emit('edge-update', edge, connection);
+};
+
+const onViewportChange = (event: any) => {
+  const { x, y, zoom } = event.viewport;
+  emit('viewport-change', { x, y, zoom });
 };
 </script>
 

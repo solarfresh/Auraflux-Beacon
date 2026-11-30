@@ -22,6 +22,7 @@
           @edge-update="onEdgeUpdate"
           @edge-click="selectEdge"
           @pane-click="deselectAllAndClosePanel"
+          @viewport-change="(v: any) => setViewport(v)"
         >
           <template #node-default="{ node }">
             <VConceptualNode
@@ -96,7 +97,8 @@ const {
   removeNode: removeNodeInContext,
   removeEdge: removeEdgeInContext,
   batchUpdateNodePositions: updateNodesInContext,
-  queueNodePosition
+  queueNodePosition,
+  setViewport
 } = context;
 
 useCanvasKeyboardShortcuts({
