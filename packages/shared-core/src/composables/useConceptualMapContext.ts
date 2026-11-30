@@ -41,8 +41,9 @@ export function useConceptualMapContext(): ConceptualMapContext {
 
     const viewportX = instance.viewport?.x ?? 0;
     const viewportY = instance.viewport?.y ?? 0;
-    const rawX = node?.position?.x ?? (-viewportX + 100);
-    const rawY = node?.position?.y ?? (-viewportY + 100);
+    const hasPosition = node?.position && (node.position.x !== 0 || node.position.y !== 0);
+    const rawX = hasPosition ? node.position!.x : (-viewportX + 100);
+    const rawY = hasPosition ? node.position!.y : (-viewportY + 100);
 
     const existingNodes = Array.from(instance.conceptualNodes.values());
     let resolvedPosition: { x: number; y: number };

@@ -27,10 +27,10 @@
 <script setup lang="ts">
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
 import { edgeTypes, nodeTypes } from '@auraflux/design-system/constants/canvases';
-import type { ConceptualEdge, ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
+import type { ConceptualEdge, ConceptualNode, CanvasViewportEvent } from '@auraflux/design-system/interfaces/conceptual-map';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
-import { VueFlow, type Connection, type Edge, type Node, MarkerType } from '@vue-flow/core';
+import { VueFlow, type Connection, type Edge, type Node, MarkerType, type ViewportTransform, type FlowEvents } from '@vue-flow/core';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -106,8 +106,10 @@ const onEdgeUpdate = ({ edge, connection }: { edge: Edge; connection: Connection
   emit('edge-update', edge, connection);
 };
 
-const onViewportChange = (event: any) => {
-  const { x, y, zoom } = event.viewport;
+const onViewportChange = (event: CanvasViewportEvent) => {
+  const transform = event.viewport || event.flowTransform;
+  if (!transform) return;
+  const { x, y, zoom } = transform;
   emit('viewport-change', { x, y, zoom });
 };
 </script>

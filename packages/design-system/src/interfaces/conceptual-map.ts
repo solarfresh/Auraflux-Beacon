@@ -1,5 +1,5 @@
 import type { AttentionToken, IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
-import type { Connection, Position } from '@vue-flow/core';
+import type { Connection, Position, ViewportTransform } from '@vue-flow/core';
 import type { EntityStatus, ID } from './core';
 
 export type NodeType =
@@ -87,6 +87,11 @@ export interface ViewPort {
   x: number;
   y: number;
   zoom: number;
+}
+
+export interface CanvasViewportEvent {
+  viewport?: ViewportTransform;
+  flowTransform?: ViewportTransform;
 }
 
 export interface CanvasViewInstance {

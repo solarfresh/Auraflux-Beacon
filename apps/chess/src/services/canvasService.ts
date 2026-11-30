@@ -83,7 +83,7 @@ export class CanvasService {
       id: tempId,
       label: 'New Node',
       type: 'CONCEPT',
-      position: { x: 100, y: 100 },
+      position: { x: 0, y: 0 },
       status: 'DRAFT'
     };
 
@@ -115,8 +115,8 @@ export class CanvasService {
       id: tempId,
       label: `${node.label} (Copy)`,
       position: {
-        x: (node.position?.x || 0) + 50,
-        y: (node.position?.y || 0) + 50
+        x: node.position?.x || 0,
+        y: node.position?.y || 0
       },
       status: 'DRAFT'
     };
