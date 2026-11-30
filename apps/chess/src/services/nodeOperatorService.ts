@@ -52,6 +52,10 @@ export function computeAvailableNodeActions(
       ]
       break
     case 'QUERY':
+      actions = [
+        { id: 'FramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('FramingAgent') },
+      ]
+      break
     case 'ENTITY':
       actions = [
         { id: 'BoundaryAgent', label: 'Boundary Check', iconName: 'ShieldExclamation', onClick: () => triggerAction('BoundaryAgent') },
