@@ -112,7 +112,7 @@ const isAdding = ref(false);
 const isDuplicating = ref(false);
 const isEditing = ref(false);
 const isLoading = ref(false);
-const isPanelExpanded = ref(true);
+const isPanelExpanded = ref(false);
 const loadError = ref<string | null>(null);
 
 watch([selectedNodeId, selectedEdgeId], ([newNodeId, newEdgeId]) => {

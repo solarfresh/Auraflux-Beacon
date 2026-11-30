@@ -72,8 +72,7 @@ describe('ChessPage.interactions.spec.ts', () => {
 
     const vm = wrapper.vm as any;
 
-    expect(vm.isPanelExpanded).toBe(true);
-
+    vm.isPanelExpanded = true;
     vm.deselectAllAndClosePanel();
     await wrapper.vm.$nextTick();
     expect(vm.isPanelExpanded).toBe(false);
