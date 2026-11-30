@@ -3,6 +3,13 @@ import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { Ref } from 'vue';
 export type { CanvasViewInstance, ConceptualEdge, ConceptualGraph, ConceptualNode, EdgeType, NodeType, ViewPort } from '@auraflux/design-system/interfaces/conceptual-map';
 
+export interface CollisionBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface ConceptualMapContext {
   instance: CanvasViewInstance;
   selectedNodeId: Ref<ID | null>;
@@ -23,6 +30,7 @@ export interface ConceptualMapContext {
   deselectAll: () => void;
   isNodeSelected: (nodeId: ID) => boolean;
   isEdgeSelected: (edgeId: ID) => boolean;
+  setViewport: (viewport?: { x?: number; y?: number; zoom?: number }) => void;
   setGraph: (newGraph: CanvasViewInstance) => void;
 }
 

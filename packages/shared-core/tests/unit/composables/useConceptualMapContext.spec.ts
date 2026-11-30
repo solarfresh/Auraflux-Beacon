@@ -186,5 +186,29 @@ describe('useConceptualMapContext', () => {
     expect(instance.conceptualEdges.length).toBe(1);
     expect(instance.conceptualEdges[0].id).toBe('edge-2');
   });
+
+  it('should set viewport correctly with setViewport', () => {
+    const { instance, setViewport } = useConceptualMapContext();
+
+    // Happy Path: full update
+    setViewport({ x: 10, y: 20, zoom: 1.5 });
+    expect(instance.viewport).toEqual({ x: 10, y: 20, zoom: 1.5 });
+
+    // Happy Path: reset to default
+    setViewport({});
+    expect(instance.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
+
+    // Edge Case: Zoom too small
+    setViewport({ zoom: 0.05 });
+    expect(instance.viewport.zoom).toBe(0.1);
+
+    // Edge Case: Zoom too large
+    setViewport({ zoom: 20.0 });
+    expect(instance.viewport.zoom).toBe(10.0);
+
+    // Edge Case: Partial update
+    setViewport({ x: 50 });
+    expect(instance.viewport).toEqual({ x: 50, y: 0, zoom: 1 });
+  });
 });
 
