@@ -34,6 +34,11 @@ export interface Point2D {
   y: number;
 }
 
+export interface Size2D {
+  width: number;
+  height: number;
+}
+
 export interface ConceptualNodeHandle {
   id: ID;
   type: 'source' | 'target';
@@ -52,6 +57,7 @@ export interface ConceptualNode {
   sourceRef?: ConceptualNode[];
   rationale?: string;
   position?: Point2D;
+  size?: Size2D;
   status?: EntityStatus;
   handles?: ConceptualNodeHandle[];
 }

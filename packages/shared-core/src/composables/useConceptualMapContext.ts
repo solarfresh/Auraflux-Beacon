@@ -6,6 +6,7 @@
 import type { CanvasViewInstance, ConceptualEdge, ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { ConceptualMapContext } from '@auraflux/shared-core/interfaces/conceptual-map';
+import { ViewportBoundaryError } from '@auraflux/shared-core/errors/canvases';
 import { Position } from '@vue-flow/core';
 import { reactive, ref } from 'vue';
 
@@ -30,9 +31,84 @@ export function useConceptualMapContext(): ConceptualMapContext {
   const selectedEdgeId = ref<ID | null>(null);
   const pendingPositions = new Map<ID, { x: number; y: number }>();
 
+  const DEFAULT_NODE_WIDTH = 200;
+  const DEFAULT_NODE_HEIGHT = 100;
+  const STEP_SIZE = 50;
+  const MAX_ITERATIONS = 100;
+
+  const checkAABBCollision = (
+    x1: number, y1: number, w1: number, h1: number,
+    x2: number, y2: number, w2: number, h2: number
+  ): boolean => {
+    return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+  };
+
+  const findNearestEmptyPosition = (targetX: number, targetY: number, width: number, height: number): { x: number; y: number } => {
+    const nodes = Array.from(instance.conceptualNodes.values());
+
+    const hasCollision = (nx: number, ny: number) => {
+      for (const node of nodes) {
+        const nx2 = node.position?.x ?? 0;
+        const ny2 = node.position?.y ?? 0;
+        const nw2 = node.size?.width ?? DEFAULT_NODE_WIDTH;
+        const nh2 = node.size?.height ?? DEFAULT_NODE_HEIGHT;
+        if (checkAABBCollision(nx, ny, width, height, nx2, ny2, nw2, nh2)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!hasCollision(targetX, targetY)) {
+      return { x: targetX, y: targetY };
+    }
+
+    let iterations = 0;
+    let step = 1;
+    let x = targetX;
+    let y = targetY;
+
+    while (iterations < MAX_ITERATIONS) {
+      const directions = [
+        { dx: STEP_SIZE, dy: 0 },
+        { dx: 0, dy: STEP_SIZE },
+        { dx: -STEP_SIZE, dy: 0 },
+        { dx: 0, dy: -STEP_SIZE }
+      ];
+
+      for (const dir of directions) {
+        for (let i = 0; i < step; i++) {
+          x += dir.dx;
+          y += dir.dy;
+          iterations++;
+
+          if (!hasCollision(x, y)) {
+            return { x, y };
+          }
+
+          if (iterations >= MAX_ITERATIONS) {
+            throw new ViewportBoundaryError('Viewport boundary exceeded during spiral search for empty position.');
+          }
+        }
+      }
+      step++;
+    }
+
+    throw new ViewportBoundaryError('Viewport boundary exceeded during spiral search for empty position.');
+  };
+
   const addNode = (node?: Partial<ConceptualNode>): ConceptualNode => {
     const timestamp = Date.now();
     const id = node?.id || `node-${timestamp}-${Math.floor(Math.random() * 1000)}`;
+
+    const width = node?.size?.width || DEFAULT_NODE_WIDTH;
+    const height = node?.size?.height || DEFAULT_NODE_HEIGHT;
+
+    const rawX = node?.position?.x ?? (Math.random() * 400 + 50);
+    const rawY = node?.position?.y ?? (Math.random() * 300 + 50);
+
+    const resolvedPosition = findNearestEmptyPosition(rawX, rawY, width, height);
+
     const newNode: ConceptualNode = {
       ...node,
       id,
@@ -50,10 +126,7 @@ export function useConceptualMapContext(): ConceptualMapContext {
           position: Position.Left
         }
       ],
-      position: node?.position || {
-        x: Math.random() * 400 + 50,
-        y: Math.random() * 300 + 50,
-      },
+      position: resolvedPosition,
     };
     instance.conceptualNodes.set(id, newNode);
     return newNode;
@@ -96,6 +169,10 @@ export function useConceptualMapContext(): ConceptualMapContext {
       ...existing,
       ...updatedNode,
       position: updatedNode.position || existing.position,
+      size: updatedNode.size || existing.size,
+      label: updatedNode.label || existing.label,
+      type: updatedNode.type || existing.type,
+      handles: updatedNode.handles || existing.handles,
     };
     instance.conceptualNodes.set(nodeId, merged);
   };
