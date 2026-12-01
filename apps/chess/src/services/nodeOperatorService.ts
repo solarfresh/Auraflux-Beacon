@@ -38,29 +38,29 @@ export function computeAvailableNodeActions(
     case 'FOCUS':
     case 'CONCEPT':
       actions = [
-        { id: 'HypothesisAnalysisAgent', label: 'Hypothesis Analysis', iconName: 'DocumentText', onClick: () => triggerAction('HypothesisAnalysisAgent') },
-        { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
+        { id: 'ConceptInquiryAgent', label: 'Inquiring', iconName: 'MagnifyingGlass', onClick: () => triggerAction('ConceptInquiryAgent') },
+        { id: 'ConceptFramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('ConceptFramingAgent') },
       ]
       break
     case 'INSIGHT':
     case 'EVENT':
       actions = [
-        { id: 'LogicCritiqueAgent', label: 'Logic Critique', iconName: 'LightBulb', onClick: () => triggerAction('LogicCritiqueAgent') },
-        { id: 'BoundaryAgent', label: 'Boundary Check', iconName: 'ShieldExclamation', onClick: () => triggerAction('BoundaryAgent') },
-        { id: 'HypothesisAnalysisAgent', label: 'Hypothesis Analysis', iconName: 'DocumentText', onClick: () => triggerAction('HypothesisAnalysisAgent') },
-        { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
+        // { id: 'LogicCritiqueAgent', label: 'Logic Critique', iconName: 'LightBulb', onClick: () => triggerAction('LogicCritiqueAgent') },
+        // { id: 'BoundaryAgent', label: 'Boundary Check', iconName: 'ShieldExclamation', onClick: () => triggerAction('BoundaryAgent') },
+        // { id: 'HypothesisAnalysisAgent', label: 'Hypothesis Analysis', iconName: 'DocumentText', onClick: () => triggerAction('HypothesisAnalysisAgent') },
+        // { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
       ]
       break
     case 'QUERY':
       actions = [
-        { id: 'FramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('FramingAgent') },
+        { id: 'QueryFramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('QueryFramingAgent') },
       ]
       break
     case 'ENTITY':
       actions = [
-        { id: 'BoundaryAgent', label: 'Boundary Check', iconName: 'ShieldExclamation', onClick: () => triggerAction('BoundaryAgent') },
-        { id: 'HypothesisAnalysisAgent', label: 'Hypothesis Analysis', iconName: 'DocumentText', onClick: () => triggerAction('HypothesisAnalysisAgent') },
-        { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
+        // { id: 'BoundaryAgent', label: 'Boundary Check', iconName: 'ShieldExclamation', onClick: () => triggerAction('BoundaryAgent') },
+        // { id: 'HypothesisAnalysisAgent', label: 'Hypothesis Analysis', iconName: 'DocumentText', onClick: () => triggerAction('HypothesisAnalysisAgent') },
+        // { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
       ]
       break
     case 'OUTCOME':
