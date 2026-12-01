@@ -13,4 +13,7 @@ export const ChessEndpoints = {
     getEdges: (canvasId: ID): string => `${AURAFLUX_CHESS_URL}/canvases/${canvasId}/edges/`,
     edgeDetail: (canvasId: ID, edgeId: ID): string => `${AURAFLUX_CHESS_URL}/canvases/${canvasId}/edges/${edgeId}/`,
   },
+  projects: {
+    projectList: (): string => `${AURAFLUX_CHESS_URL}/projects/`,
+  }
 };

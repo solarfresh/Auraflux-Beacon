@@ -1,6 +1,14 @@
 import '@/tests/mocks/apiService';
 import '@/tests/mocks/webSocketManager';
 
+vi.mock('vue-router', () => ({
+  useRoute: () => ({
+    params: {
+      canvasId: 'test-canvas-id'
+    }
+  })
+}));
+
 import { ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
 import { beforeEach, vi } from 'vitest';
 import { reactive, ref } from 'vue';
