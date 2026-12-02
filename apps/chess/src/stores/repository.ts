@@ -141,8 +141,9 @@ export const useRepositoryStore = defineStore('repository', {
     async fetchData(repositoryId: ID) {
       try {
         const response = await apiService.repositories.get(repositoryId);
+        const filesResponse = await apiService.repositories.getFiles(repositoryId);
         if (response.data) {
-          this.files = [response.data];
+          this.files = filesResponse.data || [response.data];
           this.chunks = response.data.chunks || [];
           if (!this.selectedFileId && this.files.length > 0) {
             this.selectedFileId = this.files[0].id;
