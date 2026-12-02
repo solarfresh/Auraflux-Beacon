@@ -15,5 +15,9 @@ export const ChessEndpoints = {
   },
   projects: {
     projectList: (): string => `${AURAFLUX_CHESS_URL}/projects/`,
+  },
+  repositories: {
+    repositoryList: (): string => `${AURAFLUX_CHESS_URL}/repositories/`,
+    repositoryDetail: (repositoryId: ID): string => `${AURAFLUX_CHESS_URL}/repositories/${repositoryId}/`,
   }
 };
