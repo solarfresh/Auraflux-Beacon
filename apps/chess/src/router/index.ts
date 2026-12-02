@@ -7,13 +7,11 @@ export const routes: Array<RouteRecordRaw> = [
     path: '/projects/',
     name: 'ProjectPage',
     component: ProjectPage,
-    children: [
-      {
-        path: ':projectId/canvases/:canvasId/',
-        name: 'ChessPage',
-        component: ChessPage,
-      },
-    ]
+  },
+  {
+    path: '/projects/:projectId/canvases/:canvasId/',
+    name: 'ChessPage',
+    component: ChessPage,
   },
   {
     path: '/',

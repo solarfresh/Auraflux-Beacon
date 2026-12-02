@@ -28,7 +28,7 @@
               v-for="project in filteredProjects"
               :key="project.id"
               :project="project"
-              @click="navigateToProject(project.id)"
+              @click="navigateToProject(project)"
             />
           </VGrid>
         </VBox>
@@ -74,7 +74,6 @@ import VInteractivePlaceholder from '@auraflux/design-system/components/molecule
 import VEmptyState from '@auraflux/design-system/components/molecules/indicators/VEmptyState.vue';
 import ProjectModal from '@/components/organisms/projects/ProjectModal.vue';
 
-import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { Project } from '@/interfaces/project';
 
 const router = useRouter();
@@ -84,6 +83,7 @@ const localProject = ref<Project>({
   id: '',
   name: '',
   description: '',
+  canvasId: '',
   status: 'LOCKED',
   tags: [],
   createdAt: new Date().toISOString(),
@@ -123,6 +123,7 @@ const handleProjectEditting = async () => {
     id: '',
     name: '',
     description: '',
+    canvasId: '',
     status: 'LOCKED',
     tags: [],
     createdAt: new Date().toISOString(),
@@ -131,10 +132,13 @@ const handleProjectEditting = async () => {
   projectStore.createProject(localProject.value);
 };
 
-const navigateToProject = (projectId: ID) => {
+const navigateToProject = (project: Project) => {
   router.push({
-    name: 'MainPage',
-    params: { projectId: projectId },
+    name: 'ChessPage',
+    params: {
+      projectId: project.id,
+      canvasId: project.canvasId || 'default-canvas'
+    },
   });
 };
 </script>

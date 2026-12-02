@@ -4,6 +4,7 @@ export interface Project {
   id: ID;
   name: string;
   description?: string;
+  canvasId?: ID;
   status: EntityStatus;
   tags: string[];
   createdAt: DateTimeString;
