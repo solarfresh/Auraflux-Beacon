@@ -1,7 +1,7 @@
 import { apiService } from '@/api/apiService'
 import { InvalidNodeSelectionError, NodeOperatorNotSupportedError } from '@/errors/nodeOperator'
+import type { ConceptualNode } from '@/interfaces/canvases'
 import { ActionType } from '@/interfaces/nodeOperator'
-import type { ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map'
 import type { ID } from '@auraflux/design-system/interfaces/core'
 import { ActionDefinition } from '@auraflux/design-system/interfaces/navs'
 

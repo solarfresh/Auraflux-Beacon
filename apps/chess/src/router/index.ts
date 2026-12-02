@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
-import ChessPage from '../components/pages/ChessPage.vue';
+import CanvasPage from '@/components/pages/CanvasPage.vue';
 import ProjectPage from '@/components/pages/ProjectPage.vue';
 
 export const routes: Array<RouteRecordRaw> = [
@@ -10,13 +10,13 @@ export const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/projects/:projectId/canvases/:canvasId/',
-    name: 'ChessPage',
-    component: ChessPage,
+    name: 'CanvasPage',
+    component: CanvasPage,
   },
   {
     path: '/',
     name: 'home',
-    component: ChessPage,
+    component: CanvasPage,
   },
 ]
 
