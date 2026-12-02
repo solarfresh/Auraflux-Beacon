@@ -80,8 +80,10 @@ import { webSocketManager } from '@auraflux/shared-core/services/webSocketManage
 import type { Connection } from '@vue-flow/core';
 import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 const context = useConceptualMapContext();
+const route = useRoute();
 const {
   selectedNodeId,
   selectedEdgeId,
@@ -147,7 +149,7 @@ const handleWebSocketMessage = (message: WebSocketMessage) => {
 };
 
 onMounted(() => {
-  loadCanvas('56439646-a564-4bbf-8dff-578ca9016f94');
+  loadCanvas(route.params.canvasId as string);
   webSocketManager.subscribe('node_action_persisted', handleWebSocketMessage);
 });
 

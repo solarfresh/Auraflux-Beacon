@@ -1,6 +1,7 @@
 import { ChessEndpoints } from '@/api/endpoints';
 import type { BatchUpdateNodePositionRequest, CanvasGraphResponse, ConceptualEdge, ConceptualNode, CreateEdgeRequest, CreateNodeRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
 import type { NodeOperatorRequest, NodeOperatorResponse } from '@/interfaces/nodeOperator';
+import type { Project } from '@/interfaces/project';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import { apiClient } from '@auraflux/shared-core/api/apiClient';
 import config from '@auraflux/shared-core/config';
@@ -9,6 +10,21 @@ import { AxiosResponse } from 'axios';
 const AURAFLUX_CHESS_CLIENT_ID = config.AURAFLUX_CHESS_CLIENT_ID
 
 export const apiService = {
+  projects: {
+    async get(tag?: string): Promise<AxiosResponse<Project[]>> {
+      return apiClient.get<Project[]>(ChessEndpoints.projects.projectList(), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+        params: {
+          ...(tag && { tag })
+        }
+      });
+    },
+    async create(payload: Partial<Project>): Promise<AxiosResponse<Project>> {
+      return apiClient.post<Project>(ChessEndpoints.projects.projectList(), payload, {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+  },
   canvases: {
     async getGraph(canvasId: ID): Promise<AxiosResponse<CanvasGraphResponse>> {
       return apiClient.get<CanvasGraphResponse>(ChessEndpoints.canvases.getGraph(canvasId), {
