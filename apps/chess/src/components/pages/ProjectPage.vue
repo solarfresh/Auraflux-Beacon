@@ -134,7 +134,7 @@ const handleProjectEditting = async () => {
 
 const navigateToProject = (project: Project) => {
   router.push({
-    name: 'ChessPage',
+    name: 'CanvasPage',
     params: {
       projectId: project.id,
       canvasId: project.canvasId || 'default-canvas'

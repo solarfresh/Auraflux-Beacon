@@ -55,7 +55,7 @@ export interface ConceptualNode {
   label: string;
   type: NodeType;
   content?: string;
-  sourceRef?: ConceptualNode[];
+  sourceRef?: string;
   rationale?: string;
   position?: Point2D;
   size?: Size2D;

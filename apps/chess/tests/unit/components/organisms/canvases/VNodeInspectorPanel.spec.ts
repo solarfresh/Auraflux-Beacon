@@ -1,3 +1,5 @@
+import '@/tests/mocks/apiService';
+
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
 import VActionGroup from '@auraflux/design-system/components/organisms/navs/VActionGroup.vue';
 import { mount } from '@vue/test-utils';
@@ -205,5 +207,30 @@ describe('VNodeInspectorPanel', () => {
     const actionsProp = actionGroup.props('actions') as any[];
     const updateAction = actionsProp.find(a => a.id === 'update');
     expect(updateAction.disabled).toBe(true);
+  });
+
+  it('renders VFileUploadBox only when node type is RESOURCE', async () => {
+    const resourceNode = { id: '1', label: 'Res Node', type: 'RESOURCE' as const, status: 'DRAFT' as const };
+    const wrapper = mount(VNodeInspectorPanel, {
+      props: { node: resourceNode },
+      global: {
+        stubs: {
+          VFormField: { template: '<div><slot /></div>' },
+          VInput: true,
+          VSelect: true,
+          VTextarea: true,
+          VBox: { template: '<div><slot /></div>' },
+          VCluster: { template: '<div><slot /></div>' },
+          VEmptyState: true,
+          VFileUploadBox: { template: '<div class="file-upload-box-stub"></div>' }
+        }
+      }
+    });
+
+    expect(wrapper.find('.file-upload-box-stub').exists()).toBe(true);
+
+    const conceptNode = { id: '2', label: 'Con Node', type: 'CONCEPT' as const, status: 'DRAFT' as const };
+    await wrapper.setProps({ node: conceptNode });
+    expect(wrapper.find('.file-upload-box-stub').exists()).toBe(false);
   });
 });

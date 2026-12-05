@@ -4,6 +4,7 @@ import type { ID } from '@auraflux/design-system/interfaces/core';
 import { apiService } from '@/api/apiService';
 
 export interface RepositoryState {
+  currentRepositoryId: ID;
   files: RepositoryFile[];
   chunks: ChunkData[];
   error: string | null;
@@ -14,6 +15,7 @@ export interface RepositoryState {
 
 export const useRepositoryStore = defineStore('repository', {
   state: (): RepositoryState => ({
+    currentRepositoryId: '',
     // --- Master Files Data ---
     files: [],
 
@@ -124,24 +126,29 @@ export const useRepositoryStore = defineStore('repository', {
   },
 
   actions: {
-    async deleteFile(repositoryId: ID) {
+    async deleteFile(repositoryId?: ID) {
+      const targetRepoId = repositoryId || this.currentRepositoryId;
       try {
-        const response = await apiService.repositories.delete(repositoryId);
+        const response = await apiService.repositories.delete(targetRepoId);
         if (response.status === 204 || response.data) {
-          const index = this.files.findIndex(f => f.id === repositoryId);
+          const index = this.files.findIndex(f => f.id === targetRepoId);
           if (index !== -1) {
             this.files.splice(index, 1);
           }
         }
       } catch {
-        console.error(`Failed to delete repository ${repositoryId}.`);
+        console.error(`Failed to delete repository ${targetRepoId}.`);
       }
     },
 
-    async fetchData(repositoryId: ID) {
+    async fetchData(repositoryId?: ID) {
+      if (repositoryId) {
+        this.currentRepositoryId = repositoryId;
+      }
+      const targetRepoId = this.currentRepositoryId;
       try {
-        const response = await apiService.repositories.get(repositoryId);
-        const filesResponse = await apiService.repositories.getFiles(repositoryId);
+        const response = await apiService.repositories.get(targetRepoId);
+        const filesResponse = await apiService.repositories.getFiles(targetRepoId);
         if (response.data) {
           this.files = filesResponse.data || [response.data];
           this.chunks = response.data.chunks || [];
@@ -149,15 +156,15 @@ export const useRepositoryStore = defineStore('repository', {
             this.selectedFileId = this.files[0].id;
           }
         } else {
-          console.warn(`No repository found for id ${repositoryId}.`);
+          console.warn(`No repository found for id ${targetRepoId}.`);
         }
       } catch {
-        console.error(`Failed to fetch repository for id ${repositoryId}.`);
+        console.error(`Failed to fetch repository for id ${targetRepoId}.`);
       }
 
     },
 
-    async refreshData(repositoryId: ID) {
+    async refreshData(repositoryId?: ID) {
       console.log('Fetching fresh repository data from API...');
       await this.fetchData(repositoryId);
     },
@@ -174,19 +181,21 @@ export const useRepositoryStore = defineStore('repository', {
       this.selectedDomain = domain;
     },
 
-    async uploadRepositoryFiles(repositoryId: ID, files: File[]) {
-      if (!repositoryId) {
+    async uploadRepositoryFiles(repositoryId?: ID, files?: File[]) {
+      const targetRepoId = repositoryId || this.currentRepositoryId;
+      const targetFiles = files || [];
+      if (!targetRepoId) {
         console.warn("No current repository selected. Cannot upload files.");
         return;
       }
 
       const formData = new FormData();
-      for (const file of files) {
+      for (const file of targetFiles) {
         formData.append('files', file);
       }
 
       try {
-        const response = await apiService.repositories.upload(repositoryId, formData);
+        const response = await apiService.repositories.upload(targetRepoId, formData);
         if (response.data) {
           if (response.data.successfulFiles) {
             this.files = this.files.concat(response.data.successfulFiles);

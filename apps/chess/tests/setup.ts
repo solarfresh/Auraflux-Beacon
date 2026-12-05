@@ -1,5 +1,9 @@
 import { config } from '@vue/test-utils'
 import { vi, afterEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+
+// Initialize pinia for tests
+setActivePinia(createPinia())
 
 /**
  * Polyfill for ResizeObserver which is essential for Vue Flow layouts
