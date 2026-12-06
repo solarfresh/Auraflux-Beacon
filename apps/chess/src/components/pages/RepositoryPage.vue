@@ -99,7 +99,7 @@
  * Renders the primary Master-Detail layout for exploring repository files and chunk cards.
  * Refactored using Layout Atoms (VBox, VStack, VCluster) and Organisms.
  */
-import { computed, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 
 // Design System Components
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
@@ -119,27 +119,37 @@ import type { ID } from '@auraflux/design-system/interfaces/core';
 
 import { useProjectStore } from '@/stores/project';
 import { useRepositoryStore } from '@/stores/repository';
+import { useProjectContext } from '@/composables/useProjectContext';
 
 const projectStore = useProjectStore();
 const repositoryStore = useRepositoryStore();
+const { projectId, repositoryId, syncContext } = useProjectContext();
 
 const activeFile = computed(() => repositoryStore.activeFile);
 const totalChunks = computed(() => repositoryStore.totalChunks);
 const filteredChunks = computed(() => repositoryStore.filteredChunks);
 
-watch(() => projectStore.currentProjectId, async (newVal) => {
-  if (newVal) {
-    await repositoryStore.fetchData(newVal);
+onMounted(async () => {
+  if (projectId.value) {
+    await syncContext(projectId.value);
+  } else {
+    await repositoryStore.fetchData(repositoryId.value || 'default-repository');
   }
-}, { immediate: true });
+});
+
+watch(() => projectId.value, async (newVal) => {
+  if (newVal) {
+    await syncContext(newVal);
+  }
+});
 
 const deleteFile = (fileId: ID) => {
-  if (!projectStore.currentProjectId) return;
-  repositoryStore.deleteFile(projectStore.currentProjectId, fileId);
+  repositoryStore.deleteFile(fileId);
 }
 
 const uploadFile = (files: File[]) => {
-  if (!projectStore.currentProjectId) return;
-  repositoryStore.uploadRepositoryFiles(projectStore.currentProjectId, files);
+  if (repositoryId.value) {
+    repositoryStore.uploadRepositoryFiles(repositoryId.value as string, files);
+  }
 }
 </script>

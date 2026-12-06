@@ -56,10 +56,7 @@ import type { EntityStatus } from '@auraflux/design-system/interfaces/core';
 import type { ActionDefinition } from '@auraflux/design-system/interfaces/navs';
 import type { BorderToken, IntentToken, SpacingToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import VFileUploadBox from '@auraflux/design-system/components/molecules/forms/VFileUploadBox.vue';
-import { useRepositoryStore } from '@/stores/repository';
 import { computed, ref, watch } from 'vue';
-
-const repositoryStore = useRepositoryStore();
 
 const props = withDefaults(defineProps<{
   node: ConceptualNode | null;
@@ -80,6 +77,7 @@ const emit = defineEmits<{
   (e: 'update:node', node: ConceptualNode): void;
   (e: 'duplicate:node', node: ConceptualNode): void;
   (e: 'delete:node', id: string): void;
+  (e: 'upload:file', files: File[]): void;
 }>();
 
 const localNode = ref<ConceptualNode | null>(null);
@@ -127,15 +125,11 @@ const deleteNode = () => {
   }
 };
 
-const handleFileUpload = async (files: File[]) => {
+const handleFileUpload = (files: File[]) => {
   if (localNode.value && files.length > 0) {
     const file = files[0];
     localNode.value.sourceRef = file.name;
-    try {
-      await repositoryStore.uploadRepositoryFiles(undefined, files);
-    } catch (error) {
-      console.error('Failed to upload repository files in inspector panel:', error);
-    }
+    emit('upload:file', files);
   }
 };
 

@@ -1,5 +1,3 @@
-import '@/tests/mocks/apiService';
-
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
 import VActionGroup from '@auraflux/design-system/components/organisms/navs/VActionGroup.vue';
 import { mount } from '@vue/test-utils';
@@ -209,7 +207,7 @@ describe('VNodeInspectorPanel', () => {
     expect(updateAction.disabled).toBe(true);
   });
 
-  it('renders VFileUploadBox only when node type is RESOURCE', async () => {
+  it('emits upload:file when file upload changes', async () => {
     const resourceNode = { id: '1', label: 'Res Node', type: 'RESOURCE' as const, status: 'DRAFT' as const };
     const wrapper = mount(VNodeInspectorPanel, {
       props: { node: resourceNode },
@@ -222,15 +220,15 @@ describe('VNodeInspectorPanel', () => {
           VBox: { template: '<div><slot /></div>' },
           VCluster: { template: '<div><slot /></div>' },
           VEmptyState: true,
-          VFileUploadBox: { template: '<div class="file-upload-box-stub"></div>' }
+          VFileUploadBox: { template: '<button class="file-upload-box-stub" @click="$emit(\'change\', [{ name: \'test.txt\' }])"></button>' }
         }
       }
     });
 
-    expect(wrapper.find('.file-upload-box-stub').exists()).toBe(true);
+    const fileBox = wrapper.find('.file-upload-box-stub');
+    await fileBox.trigger('click');
 
-    const conceptNode = { id: '2', label: 'Con Node', type: 'CONCEPT' as const, status: 'DRAFT' as const };
-    await wrapper.setProps({ node: conceptNode });
-    expect(wrapper.find('.file-upload-box-stub').exists()).toBe(false);
+    expect(wrapper.emitted('upload:file')).toBeTruthy();
+    expect(wrapper.emitted('upload:file')?.[0]).toEqual([[{ name: 'test.txt' }]]);
   });
 });

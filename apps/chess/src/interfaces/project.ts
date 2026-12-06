@@ -5,6 +5,7 @@ export interface Project {
   name: string;
   description?: string;
   canvasId?: ID;
+  repositoryId?: ID;
   status: EntityStatus;
   tags: string[];
   createdAt: DateTimeString;

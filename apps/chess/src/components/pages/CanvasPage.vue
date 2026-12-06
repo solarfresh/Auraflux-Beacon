@@ -47,6 +47,7 @@
           @update:node="onUpdateNode"
           @duplicate:node="onDuplicateNode"
           @delete:node="onDeleteNode"
+          @upload:file="onUploadFile"
         />
         <VEdgeInspectorPanel
           v-else-if="selectedEdgeId"
@@ -66,6 +67,8 @@ import VEdgeInspectorPanel from '@/components/organisms/canvases/VEdgeInspectorP
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
 import { useCanvasKeyboardShortcuts } from '@/composables/useCanvasKeyboardShortcuts';
 import { useConceptualMapContext } from '@/composables/useConceptualMapContext';
+import { useProjectContext } from '@/composables/useProjectContext';
+import { useRepositoryStore } from '@/stores/repository';
 import type { ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
 import { NodeOperatorWebSocketEvent } from '@/interfaces/nodeOperator';
 import { canvasService } from '@/services/canvasService';
@@ -83,6 +86,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 const context = useConceptualMapContext();
+const { projectId, currentProject, repositoryId, canvasId: resolvedCanvasId, syncContext } = useProjectContext();
+const repositoryStore = useRepositoryStore();
 const route = useRoute();
 const {
   selectedNodeId,
@@ -148,8 +153,13 @@ const handleWebSocketMessage = (message: WebSocketMessage) => {
   canvasService.handleWebSocketMessage(message as unknown as NodeOperatorWebSocketEvent, instance.id, addNodeToContext, addEdgeToContext);
 };
 
-onMounted(() => {
-  loadCanvas(route.params.canvasId as string);
+onMounted(async () => {
+  const targetProjectId = route.params.projectId as string | undefined;
+  if (targetProjectId) {
+    await syncContext(targetProjectId);
+  }
+  const targetCanvasId = resolvedCanvasId.value || (route.params.canvasId as string) || 'default-canvas';
+  loadCanvas(targetCanvasId);
   webSocketManager.subscribe('node_action_persisted', handleWebSocketMessage);
 });
 
@@ -324,5 +334,15 @@ const onDeleteNode = async (id: ID) => {
 
 const onDeleteEdge = async (id: ID) => {
   await canvasService.deleteEdge(id, edges.value, removeEdgeInContext, addEdgeToContext);
+};
+
+const onUploadFile = async (files: File[]) => {
+  if (files.length > 0) {
+    try {
+      await repositoryStore.uploadRepositoryFiles(repositoryId.value as string, files);
+    } catch (error) {
+      console.error('Failed to upload repository files in canvas page:', error);
+    }
+  }
 };
 </script>
