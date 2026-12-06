@@ -1,8 +1,8 @@
 import { apiService } from '@/api/apiService';
 import { CanvasLoadError } from '@/errors/canvases';
+import type { CanvasViewInstance, ConceptualEdge, ConceptualNode, EdgeType, NodeType } from '@/interfaces/canvases';
 import { BatchUpdateNodePositionRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
 import { NodeOperatorWebSocketEvent } from '@/interfaces/nodeOperator';
-import type { CanvasViewInstance, ConceptualEdge, ConceptualNode, EdgeType, NodeType } from '@auraflux/design-system/interfaces/conceptual-map';
 import type { EntityStatus, ID } from '@auraflux/design-system/interfaces/core';
 
 export class CanvasService {

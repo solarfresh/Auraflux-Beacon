@@ -72,4 +72,39 @@ export const apiService = {
       });
     },
   },
+  repositories: {
+    async get(repositoryId: ID): Promise<AxiosResponse<any>> {
+      return apiClient.get(ChessEndpoints.repositories.repositoryDetail(repositoryId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async create(payload: any): Promise<AxiosResponse<any>> {
+      return apiClient.post(ChessEndpoints.repositories.repositoryList(), payload, {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async getFiles(repositoryId: ID): Promise<AxiosResponse<any>> {
+      return apiClient.get(ChessEndpoints.repositories.repositoryFiles(repositoryId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async getFileDetail(repositoryId: ID, fileId: ID): Promise<AxiosResponse<any>> {
+      return apiClient.get(ChessEndpoints.repositories.repositoryFileDetail(repositoryId, fileId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<any>> {
+      return apiClient.post(ChessEndpoints.repositories.repositoryDetail(repositoryId) + 'upload/', formData, {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+    },
+    async delete(repositoryId: ID): Promise<AxiosResponse<void>> {
+      return apiClient.delete<void>(ChessEndpoints.repositories.repositoryDetail(repositoryId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+  }
 };

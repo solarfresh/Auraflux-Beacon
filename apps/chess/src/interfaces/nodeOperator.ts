@@ -1,4 +1,4 @@
-import type { ConceptualEdge, ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
+import type { ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
 import { ID, ProcessStatus } from '@auraflux/design-system/interfaces/core';
 import type { MessageType } from '@auraflux/shared-core/interfaces/notification';
 

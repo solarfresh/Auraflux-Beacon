@@ -1,35 +1,38 @@
 import { config } from '@vue/test-utils'
 import { vi, afterEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+
+// Initialize pinia for tests
+setActivePinia(createPinia())
 
 /**
  * Polyfill for ResizeObserver which is essential for Vue Flow layouts
  * but absent in standard jsdom environments.
  */
-(window as any).ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}))
+class MockResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+(window as any).ResizeObserver = MockResizeObserver;
 
 /**
  * Safe Polyfill for DOMMatrix.
  * Must include both 2D (a-f) and 3D (m11-m44) properties to prevent
  * matrix-calculators inside UI libraries from falling into infinite loops.
  */
-(window as any).DOMMatrix = vi.fn().mockImplementation(() => {
-  const matrix = {
-    a: 1, b: 0, c: 0, d: 1, e: 0, f: 0,
-    m11: 1, m12: 0, m13: 0, m14: 0,
-    m21: 0, m22: 1, m23: 0, m24: 0,
-    m31: 0, m32: 0, m33: 1, m34: 0,
-    m41: 0, m42: 0, m43: 0, m44: 1,
-    multiply: vi.fn().mockImplementation(() => matrix),
-    translate: vi.fn().mockImplementation(() => matrix),
-    scale: vi.fn().mockImplementation(() => matrix),
-    transformPoint: vi.fn().mockImplementation(() => ({ x: 0, y: 0 })),
-  }
-  return matrix
-}) as any
+class MockDOMMatrix {
+  a = 1; b = 0; c = 0; d = 1; e = 0; f = 0;
+  m11 = 1; m12 = 0; m13 = 0; m14 = 0;
+  m21 = 0; m22 = 1; m23 = 0; m24 = 0;
+  m31 = 0; m32 = 0; m33 = 1; m34 = 0;
+  m41 = 0; m42 = 0; m43 = 0; m44 = 1;
+  multiply = vi.fn().mockImplementation(() => this);
+  translate = vi.fn().mockImplementation(() => this);
+  scale = vi.fn().mockImplementation(() => this);
+  transformPoint = vi.fn().mockImplementation(() => ({ x: 0, y: 0 }));
+}
+(window as any).DOMMatrix = MockDOMMatrix;
 
 /**
  * Mock global SVG element methods safely using Object.defineProperty.

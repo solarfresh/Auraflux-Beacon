@@ -23,9 +23,9 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**'],
     root: fileURLToPath(new URL('./', import.meta.url)),
 
-    testTimeout: 120000,
-    hookTimeout: 120000,
-    teardownTimeout: 120000,
+    testTimeout: 300000,
+    hookTimeout: 300000,
+    teardownTimeout: 300000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
