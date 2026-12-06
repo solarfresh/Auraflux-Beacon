@@ -1,4 +1,5 @@
 import type { EntityStatus, ID } from '@auraflux/design-system/interfaces/core';
+import type { LinkItem } from '@auraflux/design-system/interfaces/navs';
 import type { AttentionToken, IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import type { Connection, Position, ViewportTransform } from '@vue-flow/core';
 import type { Ref } from 'vue';
@@ -55,7 +56,7 @@ export interface ConceptualNode {
   label: string;
   type: NodeType;
   content?: string;
-  sourceRef?: string;
+  sourceRef?: LinkItem;
   rationale?: string;
   position?: Point2D;
   size?: Size2D;

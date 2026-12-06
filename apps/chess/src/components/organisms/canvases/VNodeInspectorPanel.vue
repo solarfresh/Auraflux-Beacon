@@ -31,7 +31,8 @@
       </VFormField>
 
       <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
-        <VFileUploadBox @change="handleFileUpload" />
+        <VTypography v-if="localNode.sourceRef">{{ localNode.sourceRef.label }}</VTypography>
+        <VFileUploadBox v-else @change="handleFileUpload" />
       </VFormField>
 
       <VCluster spacing="xs" class="mt-4">
@@ -56,6 +57,7 @@ import type { EntityStatus } from '@auraflux/design-system/interfaces/core';
 import type { ActionDefinition } from '@auraflux/design-system/interfaces/navs';
 import type { BorderToken, IntentToken, SpacingToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import VFileUploadBox from '@auraflux/design-system/components/molecules/forms/VFileUploadBox.vue';
+import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
 import { computed, ref, watch } from 'vue';
 
 const props = withDefaults(defineProps<{
@@ -128,7 +130,10 @@ const deleteNode = () => {
 const handleFileUpload = (files: File[]) => {
   if (localNode.value && files.length > 0) {
     const file = files[0];
-    localNode.value.sourceRef = file.name;
+    localNode.value.sourceRef = {
+      label: file.name,
+      iconName: 'File',
+    };
     emit('upload:file', files);
   }
 };
