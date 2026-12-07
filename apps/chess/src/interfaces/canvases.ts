@@ -24,14 +24,7 @@ export type EdgeType =
   | 'REF'
   | 'LINK';
 
-export type RefType = 'LINK' | 'DOCUMENT' | 'NODE';
-
-export interface SourceReference {
-  name: string;
-  type: RefType;
-}
-
-export interface Point2D {
+  export interface Point2D {
   x: number;
   y: number;
 }

@@ -94,7 +94,7 @@ export const apiService = {
       });
     },
     async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<any>> {
-      return apiClient.post(ChessEndpoints.repositories.repositoryDetail(repositoryId) + 'upload/', formData, {
+      return apiClient.post(ChessEndpoints.repositories.repositoryFiles(repositoryId), formData, {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
         headers: {
           'Content-Type': 'multipart/form-data',

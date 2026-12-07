@@ -31,7 +31,7 @@
       </VFormField>
 
       <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
-        <VTypography v-if="localNode.sourceRef">{{ localNode.sourceRef.label }}</VTypography>
+        <VTypography v-if="localNode.sourceRef?.label">{{ localNode.sourceRef.label }}</VTypography>
         <VFileUploadBox v-else @change="handleFileUpload" />
       </VFormField>
 
