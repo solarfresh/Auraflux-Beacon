@@ -1,15 +1,8 @@
-import { onMounted, onUnmounted, getCurrentInstance } from 'vue';
-import type { ID } from '@auraflux/design-system/interfaces/core';
+import { useCanvasStore } from '@/stores/canvas';
+import { getCurrentInstance, onMounted, onUnmounted } from 'vue';
 
-interface UseCanvasKeyboardShortcutsOptions {
-  selectedNodeId: { value: ID | null };
-  selectedEdgeId: { value: ID | null };
-  removeNode: (nodeId: ID) => void;
-  removeEdge: (edgeId: ID) => void;
-}
-
-export function useCanvasKeyboardShortcuts(options: UseCanvasKeyboardShortcutsOptions) {
-  const { selectedNodeId, selectedEdgeId, removeNode, removeEdge } = options;
+export function useCanvasKeyboardShortcuts() {
+  const canvasStore = useCanvasStore();
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -17,10 +10,10 @@ export function useCanvasKeyboardShortcuts(options: UseCanvasKeyboardShortcutsOp
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
         return;
       }
-      if (selectedNodeId.value) {
-        removeNode(selectedNodeId.value);
-      } else if (selectedEdgeId.value) {
-        removeEdge(selectedEdgeId.value);
+      if (canvasStore.selectedNodeId) {
+        canvasStore.deleteNode(canvasStore.selectedNodeId);
+      } else if (canvasStore.selectedEdgeId) {
+        canvasStore.deleteEdge(canvasStore.selectedEdgeId);
       }
     }
   };

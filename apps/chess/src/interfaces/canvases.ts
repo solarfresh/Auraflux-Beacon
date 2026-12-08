@@ -111,7 +111,9 @@ export interface UpdateNodeRequest {
   label?: string;
   type?: NodeType;
   content?: string;
+  sourceRef?: LinkItem;
   position?: Point2D;
+  status?: EntityStatus;
 }
 
 export interface CreateEdgeRequest {

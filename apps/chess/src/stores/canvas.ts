@@ -41,6 +41,10 @@ export const useCanvasStore = defineStore('canvas', {
 
   getters: {
     existingNodes: (state) => Array.from(state.instance.conceptualNodes.values()),
+    nodes: (state) => Array.from(state.instance.conceptualNodes.values()),
+    edges: (state) => state.instance.conceptualEdges,
+    selectedNode: (state) => (state.selectedNodeId ? state.instance.conceptualNodes.get(state.selectedNodeId) || null : null),
+    selectedEdge: (state) => (state.selectedEdgeId ? state.instance.conceptualEdges.find(e => e.id === state.selectedEdgeId) || null : null),
     isEdgeSelected: (state) => (edgeId: ID) => state.selectedEdgeId === edgeId,
     isNodeSelected: (state) => (nodeId: ID) => state.selectedNodeId === nodeId,
     newNodePosition: (state) => {
@@ -278,9 +282,6 @@ export const useCanvasStore = defineStore('canvas', {
     },
     queueNodePosition(nodeId: ID, position: { x: number; y: number }) {
       this.pendingPositions.set(nodeId, position);
-    },
-    releasePendingPositions() {
-      this.pendingPositions = new Map<ID, { x: number; y: number }>();
     },
     selectNode(id: ID) {
       this.selectedNodeId = id;

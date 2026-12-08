@@ -10,10 +10,10 @@
       <VBox tag="div" class="flex-1 h-full relative overflow-hidden">
         <VConceptualMapCanvas
           v-if="!loadError"
-          :nodes="nodes"
-          :edges="edges"
-          :selected-node-id="selectedNodeId"
-          :selected-edge-id="selectedEdgeId"
+          :nodes="canvasStore.nodes"
+          :edges="canvasStore.edges"
+          :selected-node-id="canvasStore.selectedNodeId"
+          :selected-edge-id="canvasStore.selectedEdgeId"
           intent="neutral"
           surface="soft"
           @connect="onConnect"
@@ -22,14 +22,14 @@
           @edge-update="onEdgeUpdate"
           @edge-click="selectEdge"
           @pane-click="deselectAllAndClosePanel"
-          @viewport-change="(v: any) => setViewport(v)"
+          @viewport-change="(v: any) => canvasStore.setViewport(v)"
         >
           <template #node-default="{ node }">
             <VConceptualNode
               v-bind="node"
-              :isEditing="isEditing && selectedNodeId === node.id"
+              :isEditing="isEditing && canvasStore.selectedNodeId === node.id"
               @update:isEditing="(val: boolean) => isEditing = val"
-              @update:label="(label: string) => updateNodeInContext(node.id, { ...node.data, label })"
+              @update:label="(label: string) => canvasStore.updateNode(node.id, { ...node.data, label })"
             />
           </template>
         </VConceptualMapCanvas>
@@ -41,7 +41,7 @@
         border="left"
       >
         <VNodeInspectorPanel
-          v-if="selectedNodeId"
+          v-if="canvasStore.selectedNodeId"
           :node="selectedNode"
           :node-actions="nodeActions"
           @update:node="onUpdateNode"
@@ -50,7 +50,7 @@
           @upload:file="onUploadFile"
         />
         <VEdgeInspectorPanel
-          v-else-if="selectedEdgeId"
+          v-else-if="canvasStore.selectedEdgeId"
           :edge="selectedEdge"
           @update:edge="onUpdateEdge"
           @delete:edge="onDeleteEdge"
@@ -66,12 +66,9 @@ import VConceptualNode from '@/components/organisms/canvases/VConceptualNode.vue
 import VEdgeInspectorPanel from '@/components/organisms/canvases/VEdgeInspectorPanel.vue';
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
 import { useCanvasKeyboardShortcuts } from '@/composables/useCanvasKeyboardShortcuts';
-import { useConceptualMapContext } from '@/composables/useConceptualMapContext';
 import { useProjectContext } from '@/composables/useProjectContext';
-import { useRepositoryStore } from '@/stores/repository';
 import type { ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
 import { NodeOperatorWebSocketEvent } from '@/interfaces/nodeOperator';
-import { canvasService } from '@/services/canvasService';
 import { computeAvailableNodeActions } from '@/services/nodeOperatorService';
 import VButton from '@auraflux/design-system/components/atoms/buttons/VButton.vue';
 import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
@@ -85,35 +82,17 @@ import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-const context = useConceptualMapContext();
-const { projectId, currentProject, repositoryId, canvasId: resolvedCanvasId, syncContext } = useProjectContext();
-const repositoryStore = useRepositoryStore();
-const route = useRoute();
 const {
-  selectedNodeId,
-  selectedEdgeId,
-  pendingPositions,
-  selectNode: selectNodeInContext,
-  selectEdge: selectEdgeInContext,
-  deselectAll,
-  instance,
-  addNode: addNodeToContext,
-  addEdge: addEdgeToContext,
-  updateNode: updateNodeInContext,
-  updateEdge: updateEdgeInContext,
-  removeNode: removeNodeInContext,
-  removeEdge: removeEdgeInContext,
-  batchUpdateNodePositions: updateNodesInContext,
-  queueNodePosition,
-  setViewport
-} = context;
-
-useCanvasKeyboardShortcuts({
-  selectedNodeId,
-  selectedEdgeId,
-  removeNode: removeNodeInContext,
-  removeEdge: removeEdgeInContext,
-});
+  projectId,
+  currentProject,
+  repositoryId,
+  canvasId: resolvedCanvasId,
+  canvasStore,
+  repositoryStore,
+  syncContext
+} = useProjectContext();
+const route = useRoute();
+useCanvasKeyboardShortcuts();
 
 const isAdding = ref(false);
 const isDuplicating = ref(false);
@@ -122,35 +101,27 @@ const isLoading = ref(false);
 const isPanelExpanded = ref(false);
 const loadError = ref<string | null>(null);
 
-watch([selectedNodeId, selectedEdgeId], ([newNodeId, newEdgeId]) => {
+watch([canvasStore.selectedNodeId, canvasStore.selectedEdgeId], ([newNodeId, newEdgeId]) => {
   if (newNodeId || newEdgeId) {
     isPanelExpanded.value = true;
   }
 });
 
-const selectedNode = computed(() => {
-  return selectedNodeId.value ? instance.conceptualNodes.get(selectedNodeId.value) || null : null;
-});
-
-const selectedEdge = computed(() => {
-  return selectedEdgeId.value ? instance.conceptualEdges.find(e => e.id === selectedEdgeId.value) || null : null;
-});
+const selectedNode = computed(() => canvasStore.selectedNode);
+const selectedEdge = computed(() => canvasStore.selectedEdge);
 
 const nodeActions = computed(() => {
   if (!selectedNode.value) return [];
   try {
-    return computeAvailableNodeActions(selectedNode.value, instance.id);
+    return computeAvailableNodeActions(selectedNode.value, canvasStore.instance.id);
   } catch (e) {
     console.error('Failed to compute node actions:', e);
     return [];
   }
 });
 
-const nodes = computed(() => Array.from(instance.conceptualNodes.values()));
-const edges = computed(() => instance.conceptualEdges);
-
 const handleWebSocketMessage = (message: WebSocketMessage) => {
-  canvasService.handleWebSocketMessage(message as unknown as NodeOperatorWebSocketEvent, instance.id, addNodeToContext, addEdgeToContext);
+  canvasStore.handleWebSocketMessage(message as unknown as NodeOperatorWebSocketEvent);
 };
 
 onMounted(async () => {
@@ -169,22 +140,19 @@ onUnmounted(() => {
 
 const selectNode = (node: { id: ID }) => {
   if (isEditing.value) return;
-  selectNodeInContext(node.id);
+  canvasStore.selectNode(node.id);
 };
 
 const selectEdge = (edge: { id: ID }) => {
   if (isEditing.value) return;
-  selectEdgeInContext(edge.id);
+  canvasStore.selectEdge(edge.id);
 };
 
 const loadCanvas = async (canvasId: string) => {
   isLoading.value = true;
   loadError.value = null;
   try {
-    const graphInstance = await canvasService.getCanvasGraph(canvasId);
-    if (graphInstance) {
-      context.setGraph(graphInstance);
-    }
+    await canvasStore.getCanvas(canvasId);
   } catch (error) {
     console.error('Failed to load canvas graph:', error);
     loadError.value = 'Error loading canvas';
@@ -194,7 +162,7 @@ const loadCanvas = async (canvasId: string) => {
 };
 
 const deselectAllAndClosePanel = () => {
-  deselectAll();
+  canvasStore.deselectAll();
   isPanelExpanded.value = false;
 };
 
@@ -202,7 +170,7 @@ const addNode = async () => {
   if (isAdding.value) return;
   isAdding.value = true;
   try {
-    await canvasService.addNode(instance.id, addNodeToContext, removeNodeInContext);
+    await canvasStore.createNode();
   } finally {
     isAdding.value = false;
   }
@@ -214,18 +182,14 @@ const onConnect = async (connection: Connection) => {
       console.warn('Reject self-loop connection');
       return;
     }
-    const newEdge = await canvasService.createEdge(
+    await canvasStore.createEdge(
       connection.source,
       connection.target,
-      edges.value,
       connection.sourceHandle,
       connection.targetHandle
     );
-    if (newEdge) {
-      addEdgeToContext(newEdge);
-    }
   } catch (error) {
-    console.error('Failed to create edge:', error);
+    console.error('Failed to create edge');
   }
 };
 
@@ -235,7 +199,7 @@ const onEdgeUpdate = async (vueFlowEdge: any, connection: Connection) => {
       console.warn('Reject self-loop connection');
       return;
     }
-    const edge = edges.value.find(e => e.id === vueFlowEdge.id);
+    const edge = canvasStore.edges.find(e => e.id === vueFlowEdge.id);
     if (!edge) return;
     const updatedEdgeData = {
       ...edge,
@@ -244,11 +208,9 @@ const onEdgeUpdate = async (vueFlowEdge: any, connection: Connection) => {
       sourceHandle: connection.sourceHandle,
       targetHandle: connection.targetHandle
     };
-    await canvasService.updateEdge(
+    await canvasStore.updateEdge(
       edge.id,
-      updatedEdgeData as any,
-      edge,
-      updateEdgeInContext as any
+      updatedEdgeData,
     );
   } catch (error) {
     console.error('Failed to update edge:', error);
@@ -260,61 +222,43 @@ const onUpdateNode = async (node: ConceptualNode) => {
   if (!oldNode) return;
 
   try {
-    const success = await canvasService.updateNode(
+    const success = await canvasStore.updateNode(
       node.id,
       node,
-      oldNode,
-      updateNodeInContext
     );
 
     if (!success) {
       console.error('Failed to update node');
     }
   } catch (error) {
-    console.error('Error in onUpdateNode:', error);
-    updateNodeInContext(node.id, oldNode);
+    console.error('Error in onUpdateNode');
   }
 }
 
 const onUpdateEdge = async (edge: ConceptualEdge) => {
-  const oldEdge = edges.value.find(e => e.id === edge.id);
-  if (!oldEdge) return;
-
-  const success = await canvasService.updateEdge(
+  await canvasStore.updateEdge(
     edge.id,
     edge,
-    oldEdge,
-    (id, updatedEdge) => updateEdgeInContext(id, updatedEdge as ConceptualEdge)
   );
-
-  if (!success) {
-    console.error('Failed to update edge');
-  }
 };
 
 const debouncedBatchUpdate = debounce(async () => {
-  const nodesToUpdate = Array.from(pendingPositions?.entries() || []).map(([id, position]) => ({ id, position }));
+  const nodesToUpdate = Array.from(canvasStore.pendingPositions?.entries() || []).map(([id, position]) => ({ id, position }));
   if (nodesToUpdate.length === 0) return;
 
   const oldPositions = nodesToUpdate.map(item => {
-    const oldNode = instance.conceptualNodes.get(item.id);
+    const oldNode = canvasStore.instance.conceptualNodes.get(item.id);
     const pos = oldNode?.position ? { x: oldNode.position.x, y: oldNode.position.y } : { x: 0, y: 0 };
     return { id: item.id, position: pos };
   });
 
-  pendingPositions?.clear();
-
-  await canvasService.batchUpdateNodePositions(
-    { nodes: nodesToUpdate },
-    oldPositions,
-    (updatedNodes) => updateNodesInContext(updatedNodes),
-    (restoredPositions) => updateNodesInContext(restoredPositions)
-  );
+  canvasStore.pendingPositions?.clear();
+  await canvasStore.batchUpdateNodePositions({ nodes: nodesToUpdate });
 }, 300);
 
 const onNodeDragStop = (node: { id: ID; position: { x: number; y: number } }) => {
   const pos = node.position || { x: 0, y: 0 };
-  queueNodePosition(node.id, pos);
+  canvasStore.queueNodePosition(node.id, pos);
   debouncedBatchUpdate();
 };
 
@@ -322,18 +266,18 @@ const onDuplicateNode = async (node: ConceptualNode) => {
   if (isDuplicating.value) return;
   isDuplicating.value = true;
   try {
-    await canvasService.duplicateNode(node, instance.id, addNodeToContext, removeNodeInContext);
+    await canvasStore.duplicateNode(node);
   } finally {
     isDuplicating.value = false;
   }
 };
 
 const onDeleteNode = async (id: ID) => {
-  await canvasService.deleteNode(id, instance.conceptualNodes, removeNodeInContext, addNodeToContext);
+  await canvasStore.deleteNode(id);
 };
 
 const onDeleteEdge = async (id: ID) => {
-  await canvasService.deleteEdge(id, edges.value, removeEdgeInContext, addEdgeToContext);
+  await canvasStore.deleteEdge(id);
 };
 
 const onUploadFile = async (files: File[]) => {
