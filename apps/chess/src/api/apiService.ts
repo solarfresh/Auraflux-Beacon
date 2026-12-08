@@ -2,6 +2,7 @@ import { ChessEndpoints } from '@/api/endpoints';
 import type { BatchUpdateNodePositionRequest, CanvasGraphResponse, ConceptualEdge, ConceptualNode, CreateEdgeRequest, CreateNodeRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
 import type { NodeOperatorRequest, NodeOperatorResponse } from '@/interfaces/nodeOperator';
 import type { Project } from '@/interfaces/project';
+import type { RepositoryFileUploadResult } from '@/interfaces/repository';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import { apiClient } from '@auraflux/shared-core/api/apiClient';
 import config from '@auraflux/shared-core/config';
@@ -93,7 +94,7 @@ export const apiService = {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },
-    async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<any>> {
+    async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<RepositoryFileUploadResult>> {
       return apiClient.post(ChessEndpoints.repositories.repositoryFiles(repositoryId), formData, {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
         headers: {
@@ -103,6 +104,11 @@ export const apiService = {
     },
     async delete(repositoryId: ID): Promise<AxiosResponse<void>> {
       return apiClient.delete<void>(ChessEndpoints.repositories.repositoryDetail(repositoryId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async deleteFile(repositoryId: ID, fileId: ID): Promise<AxiosResponse<void>> {
+      return apiClient.delete<void>(ChessEndpoints.repositories.repositoryFileDetail(repositoryId, fileId), {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },

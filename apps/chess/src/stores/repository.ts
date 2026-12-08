@@ -126,18 +126,18 @@ export const useRepositoryStore = defineStore('repository', {
   },
 
   actions: {
-    async deleteFile(repositoryId?: ID) {
+    async deleteFile(repositoryId: ID, fileId: ID) {
       const targetRepoId = repositoryId || this.currentRepositoryId;
       try {
-        const response = await apiService.repositories.delete(targetRepoId);
+        const response = await apiService.repositories.deleteFile(targetRepoId, fileId);
         if (response.status === 204 || response.data) {
-          const index = this.files.findIndex(f => f.id === targetRepoId);
+          const index = this.files.findIndex(f => f.id === fileId);
           if (index !== -1) {
             this.files.splice(index, 1);
           }
         }
       } catch {
-        console.error(`Failed to delete repository ${targetRepoId}.`);
+        console.error(`Failed to delete file ${fileId} from repository ${targetRepoId}.`);
       }
     },
 
