@@ -67,7 +67,7 @@ export function useProjectContext() {
     }
   };
 
-  const uploadNodeSourceRef = async (node: ConceptualNode, files: File[]) => {
+  const uploadNodeSourceRef = async (files: File[], node: ConceptualNode) => {
     if (files.length === 0) return;
     const file = files[0];
     let fileId: ID | undefined = undefined;
@@ -90,20 +90,14 @@ export function useProjectContext() {
   };
 
   const removeNodeSourceRef = async (node: ConceptualNode) => {
-    console.log(node)
-    canvasStore.updateNode(node.id, { ...node, sourceRef: undefined });
-    console.log(node)
-    if (repositoryId.value && node.sourceRef?.label) {
-      try {
-        console.log(repositoryStore.files)
-        const file = repositoryStore.files.find(f => f.fileName === node.sourceRef?.label || f.id === node.sourceRef?.id);
-        console.log(file)
-        if (file) {
-          await repositoryStore.deleteFile(repositoryId.value as string, file.id);
-        }
-      } catch (e) {
-        console.warn('Failed to delete repository file associated with sourceRef:', e);
+    canvasStore.updateNode(node.id, { ...node, sourceRef: {} });
+    try {
+      const file = repositoryStore.files.find(f => f.fileName === node.sourceRef?.label || f.id === node.sourceRef?.id);
+      if (file) {
+        await repositoryStore.deleteFile(repositoryId.value as string, file.id);
       }
+    } catch (e) {
+      console.warn('Failed to delete repository file associated with sourceRef:', e);
     }
   };
 

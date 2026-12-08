@@ -137,8 +137,14 @@ export interface UpdateEdgeRequest {
 export interface CanvasGraphResponse {
   id: ID;
   title: string;
+  viewport: ViewPort;
   nodes: ConceptualNode[];
   edges: ConceptualEdge[];
+}
+
+export interface UpdateCanvasRequest {
+  title?: string;
+  viewport?: ViewPort;
 }
 
 export interface BatchUpdateNodePositionRequest {

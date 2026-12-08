@@ -78,6 +78,7 @@ import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { WebSocketMessage } from '@auraflux/shared-core/interfaces/notification';
 import { webSocketManager } from '@auraflux/shared-core/services/webSocketManager';
 import type { Connection } from '@vue-flow/core';
+import { useVueFlow } from '@vue-flow/core';
 import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -92,6 +93,7 @@ const {
   syncContext
 } = useProjectContext();
 const route = useRoute();
+const { setViewport } = useVueFlow();
 useCanvasKeyboardShortcuts();
 
 const isAdding = ref(false);
@@ -130,8 +132,9 @@ onMounted(async () => {
     await syncContext(targetProjectId);
   }
   const targetCanvasId = resolvedCanvasId.value || (route.params.canvasId as string) || 'default-canvas';
-  loadCanvas(targetCanvasId);
   webSocketManager.subscribe('node_action_persisted', handleWebSocketMessage);
+  await loadCanvas(targetCanvasId);
+  await setViewport(canvasStore.instance.viewport, { duration: 300 });
 });
 
 onUnmounted(() => {
@@ -246,14 +249,9 @@ const debouncedBatchUpdate = debounce(async () => {
   const nodesToUpdate = Array.from(canvasStore.pendingPositions?.entries() || []).map(([id, position]) => ({ id, position }));
   if (nodesToUpdate.length === 0) return;
 
-  const oldPositions = nodesToUpdate.map(item => {
-    const oldNode = canvasStore.instance.conceptualNodes.get(item.id);
-    const pos = oldNode?.position ? { x: oldNode.position.x, y: oldNode.position.y } : { x: 0, y: 0 };
-    return { id: item.id, position: pos };
-  });
-
   canvasStore.pendingPositions?.clear();
   await canvasStore.batchUpdateNodePositions({ nodes: nodesToUpdate });
+  canvasStore.persistViewPort();
 }, 300);
 
 const onNodeDragStop = (node: { id: ID; position: { x: number; y: number } }) => {

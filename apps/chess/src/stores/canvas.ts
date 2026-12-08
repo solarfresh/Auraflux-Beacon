@@ -246,7 +246,7 @@ export const useCanvasStore = defineStore('canvas', {
               type: 'LINK',
               weight: 1,
             },
-            viewport: { x: 0, y: 0, zoom: 1 },
+            viewport: response.data.viewport,
           } as CanvasViewInstance;
           Object.assign(this.instance, newGraph);
         }
@@ -280,16 +280,21 @@ export const useCanvasStore = defineStore('canvas', {
         console.error('Error processing WebSocket message in CanvasService:', e);
       }
     },
+    persistViewPort() {
+      apiService.canvases.updateGraph(this.instance.id, {viewport: this.instance.viewport});
+    },
     queueNodePosition(nodeId: ID, position: { x: number; y: number }) {
       this.pendingPositions.set(nodeId, position);
     },
     selectNode(id: ID) {
       this.selectedNodeId = id;
       this.selectedEdgeId = null;
+      this.persistViewPort();
     },
     selectEdge(id: ID) {
       this.selectedEdgeId = id;
       this.selectedNodeId = null;
+      this.persistViewPort();
     },
     setViewport(viewport?: { x?: number; y?: number; zoom?: number }) {
       const x = viewport?.x ?? 0;
