@@ -46,14 +46,15 @@
           :node-actions="nodeActions"
           @update:node="onUpdateNode"
           @duplicate:node="onDuplicateNode"
-          @delete:node="onDeleteNode"
-          @upload:file="onUploadFile"
+          @delete:node="canvasStore.deleteNode"
+          @upload:file="uploadNodeSourceRef"
+          @delete:file="removeNodeSourceRef"
         />
         <VEdgeInspectorPanel
           v-else-if="canvasStore.selectedEdgeId"
           :edge="selectedEdge"
           @update:edge="onUpdateEdge"
-          @delete:edge="onDeleteEdge"
+          @delete:edge="canvasStore.deleteEdge"
         />
       </VInspectorPanel>
     </VBox>
@@ -90,7 +91,9 @@ const {
   canvasId: resolvedCanvasId,
   canvasStore,
   repositoryStore,
-  syncContext
+  syncContext,
+  uploadNodeSourceRef,
+  removeNodeSourceRef
 } = useProjectContext();
 const route = useRoute();
 const { setViewport } = useVueFlow();
@@ -221,20 +224,13 @@ const onEdgeUpdate = async (vueFlowEdge: any, connection: Connection) => {
 };
 
 const onUpdateNode = async (node: ConceptualNode) => {
-  const oldNode = selectedNode.value;
-  if (!oldNode) return;
+  const success = await canvasStore.updateNode(
+    node.id,
+    node,
+  );
 
-  try {
-    const success = await canvasStore.updateNode(
-      node.id,
-      node,
-    );
-
-    if (!success) {
-      console.error('Failed to update node');
-    }
-  } catch (error) {
-    console.error('Error in onUpdateNode');
+  if (!success) {
+    console.error('Failed to update node');
   }
 }
 
@@ -267,24 +263,6 @@ const onDuplicateNode = async (node: ConceptualNode) => {
     await canvasStore.duplicateNode(node);
   } finally {
     isDuplicating.value = false;
-  }
-};
-
-const onDeleteNode = async (id: ID) => {
-  await canvasStore.deleteNode(id);
-};
-
-const onDeleteEdge = async (id: ID) => {
-  await canvasStore.deleteEdge(id);
-};
-
-const onUploadFile = async (files: File[]) => {
-  if (files.length > 0) {
-    try {
-      await repositoryStore.uploadRepositoryFiles(repositoryId.value as string, files);
-    } catch (error) {
-      console.error('Failed to upload repository files in canvas page:', error);
-    }
   }
 };
 </script>
