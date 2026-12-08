@@ -16,7 +16,7 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'home',
-    component: CanvasPage,
+    component: ProjectPage,
   },
 ]
 

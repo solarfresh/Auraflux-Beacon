@@ -1,7 +1,8 @@
 import { ChessEndpoints } from '@/api/endpoints';
-import type { BatchUpdateNodePositionRequest, CanvasGraphResponse, ConceptualEdge, ConceptualNode, CreateEdgeRequest, CreateNodeRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
+import type { BatchUpdateNodePositionRequest, CanvasGraphResponse, UpdateCanvasRequest, ConceptualEdge, ConceptualNode, CreateEdgeRequest, CreateNodeRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
 import type { NodeOperatorRequest, NodeOperatorResponse } from '@/interfaces/nodeOperator';
 import type { Project } from '@/interfaces/project';
+import type { RepositoryFileUploadResult } from '@/interfaces/repository';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import { apiClient } from '@auraflux/shared-core/api/apiClient';
 import config from '@auraflux/shared-core/config';
@@ -28,6 +29,11 @@ export const apiService = {
   canvases: {
     async getGraph(canvasId: ID): Promise<AxiosResponse<CanvasGraphResponse>> {
       return apiClient.get<CanvasGraphResponse>(ChessEndpoints.canvases.getGraph(canvasId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async updateGraph(canvasId: ID, payload: UpdateCanvasRequest): Promise<AxiosResponse<CanvasGraphResponse>> {
+      return apiClient.put<CanvasGraphResponse>(ChessEndpoints.canvases.getGraph(canvasId), payload, {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },
@@ -93,8 +99,8 @@ export const apiService = {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },
-    async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<any>> {
-      return apiClient.post(ChessEndpoints.repositories.repositoryDetail(repositoryId) + 'upload/', formData, {
+    async upload(repositoryId: ID, formData: FormData): Promise<AxiosResponse<RepositoryFileUploadResult>> {
+      return apiClient.post(ChessEndpoints.repositories.repositoryFiles(repositoryId), formData, {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -103,6 +109,11 @@ export const apiService = {
     },
     async delete(repositoryId: ID): Promise<AxiosResponse<void>> {
       return apiClient.delete<void>(ChessEndpoints.repositories.repositoryDetail(repositoryId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
+    async deleteFile(repositoryId: ID, fileId: ID): Promise<AxiosResponse<void>> {
+      return apiClient.delete<void>(ChessEndpoints.repositories.repositoryFileDetail(repositoryId, fileId), {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },

@@ -63,6 +63,7 @@ export function computeAvailableNodeActions(
         // { id: 'DecompositionAgent', label: 'Decomposition', iconName: 'Sparkles', onClick: () => triggerAction('DecompositionAgent') }
       ]
       break
+    case 'RESOURCE':
     case 'OUTCOME':
       actions = []
       break

@@ -24,14 +24,7 @@ export type EdgeType =
   | 'REF'
   | 'LINK';
 
-export type RefType = 'LINK' | 'DOCUMENT' | 'NODE';
-
-export interface SourceReference {
-  name: string;
-  type: RefType;
-}
-
-export interface Point2D {
+  export interface Point2D {
   x: number;
   y: number;
 }
@@ -118,7 +111,9 @@ export interface UpdateNodeRequest {
   label?: string;
   type?: NodeType;
   content?: string;
+  sourceRef?: LinkItem;
   position?: Point2D;
+  status?: EntityStatus;
 }
 
 export interface CreateEdgeRequest {
@@ -142,8 +137,14 @@ export interface UpdateEdgeRequest {
 export interface CanvasGraphResponse {
   id: ID;
   title: string;
+  viewport: ViewPort;
   nodes: ConceptualNode[];
   edges: ConceptualEdge[];
+}
+
+export interface UpdateCanvasRequest {
+  title?: string;
+  viewport?: ViewPort;
 }
 
 export interface BatchUpdateNodePositionRequest {
@@ -158,28 +159,4 @@ export interface CollisionBounds {
   y: number;
   width: number;
   height: number;
-}
-
-export interface ConceptualMapContext {
-  instance: CanvasViewInstance;
-  selectedNodeId: Ref<ID | null>;
-  selectedEdgeId: Ref<ID | null>;
-  pendingPositions: Map<ID, { x: number; y: number }>;
-  addNode: (nodeData?: Partial<ConceptualNode>) => ConceptualNode;
-  removeNode: (nodeId: ID) => void;
-  removeEdge: (edgeId: ID) => void;
-  updateNode: (nodeId: ID, updatedNode: Partial<ConceptualNode>) => void;
-  batchUpdateNodePositions: (nodes: { id: ID; position: { x: number; y: number } }[]) => void;
-  queueNodePosition: (nodeId: ID, position: { x: number; y: number }) => void;
-  addEdge: (edge: ConceptualEdge) => void;
-  updateEdge: (edgeId: ID, updatedEdge: ConceptualEdge) => void;
-  selectNode: (id: ID) => void;
-  selectEdge: (id: ID) => void;
-  deselectAllNodes: () => void;
-  deselectAllEdges: () => void;
-  deselectAll: () => void;
-  isNodeSelected: (nodeId: ID) => boolean;
-  isEdgeSelected: (edgeId: ID) => boolean;
-  setViewport: (viewport?: { x?: number; y?: number; zoom?: number }) => void;
-  setGraph: (newGraph: CanvasViewInstance) => void;
 }

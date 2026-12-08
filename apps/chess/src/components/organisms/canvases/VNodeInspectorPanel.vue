@@ -31,7 +31,13 @@
       </VFormField>
 
       <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
-        <VTypography v-if="localNode.sourceRef">{{ localNode.sourceRef.label }}</VTypography>
+        <VChip
+          v-if="localNode.sourceRef?.label"
+          :label="localNode.sourceRef.label"
+          :icon-name="localNode.sourceRef.iconName || 'File'"
+          removable
+          @remove="removeSourceRef"
+        />
         <VFileUploadBox v-else @change="handleFileUpload" />
       </VFormField>
 
@@ -57,7 +63,7 @@ import type { EntityStatus } from '@auraflux/design-system/interfaces/core';
 import type { ActionDefinition } from '@auraflux/design-system/interfaces/navs';
 import type { BorderToken, IntentToken, SpacingToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import VFileUploadBox from '@auraflux/design-system/components/molecules/forms/VFileUploadBox.vue';
-import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
+import VChip from '@auraflux/design-system/components/molecules/indicators/VChip.vue';
 import { computed, ref, watch } from 'vue';
 
 const props = withDefaults(defineProps<{
@@ -79,7 +85,8 @@ const emit = defineEmits<{
   (e: 'update:node', node: ConceptualNode): void;
   (e: 'duplicate:node', node: ConceptualNode): void;
   (e: 'delete:node', id: string): void;
-  (e: 'upload:file', files: File[]): void;
+  (e: 'upload:file', files: File[], node: ConceptualNode): void;
+  (e: 'delete:file', node: ConceptualNode): void;
 }>();
 
 const localNode = ref<ConceptualNode | null>(null);
@@ -130,11 +137,13 @@ const deleteNode = () => {
 const handleFileUpload = (files: File[]) => {
   if (localNode.value && files.length > 0) {
     const file = files[0];
-    localNode.value.sourceRef = {
-      label: file.name,
-      iconName: 'File',
-    };
-    emit('upload:file', files);
+    emit('upload:file', files, { ...localNode.value });
+  }
+};
+
+const removeSourceRef = () => {
+  if (localNode.value) {
+    emit('delete:file', { ...localNode.value });
   }
 };
 

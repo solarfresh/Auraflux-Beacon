@@ -56,50 +56,6 @@ services:
     networks:
       - auraflux_network
 
-  consultant:
-    build:
-      context: .
-      dockerfile: apps/consultant/Dockerfile
-    image: auraflux-consultant:latest
-    container_name: auraflux_consultant
-    ports:
-      - "5173:5173"
-    # env_file:
-    #   - ./docker-var.env
-    volumes:
-      - ./tsconfig.base.json:/auraflux/tsconfig.base.json
-      - ./.env.development:/auraflux/.env.development
-      - ./apps:/auraflux/apps
-      - ./packages:/auraflux/packages
-      - /auraflux/node_modules
-      - /auraflux/apps/consultant/node_modules
-      - /auraflux/packages/design-system/node_modules
-      - /auraflux/packages/shared-core/node_modules
-    networks:
-      - auraflux_network
-
-  mull:
-    build:
-      context: .
-      dockerfile: apps/mull/Dockerfile
-    image: auraflux-mull-frontend:latest
-    container_name: auraflux_mull_frontend
-    ports:
-      - "5174:5173"
-    # env_file:
-    #   - ./docker-var.env
-    volumes:
-      - ./tsconfig.base.json:/auraflux/tsconfig.base.json
-      - ./.env.development:/auraflux/.env.development
-      - ./apps:/auraflux/apps
-      - ./packages:/auraflux/packages
-      - /auraflux/node_modules
-      - /auraflux/apps/mull/node_modules
-      - /auraflux/packages/design-system/node_modules
-      - /auraflux/packages/shared-core/node_modules
-    networks:
-      - auraflux_network
-
 volumes:
   auraflux_data:
 
