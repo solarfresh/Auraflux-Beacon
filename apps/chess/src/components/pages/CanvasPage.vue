@@ -101,7 +101,7 @@ const isLoading = ref(false);
 const isPanelExpanded = ref(false);
 const loadError = ref<string | null>(null);
 
-watch([canvasStore.selectedNodeId, canvasStore.selectedEdgeId], ([newNodeId, newEdgeId]) => {
+watch([() => canvasStore.selectedNodeId, () => canvasStore.selectedEdgeId], ([newNodeId, newEdgeId]) => {
   if (newNodeId || newEdgeId) {
     isPanelExpanded.value = true;
   }

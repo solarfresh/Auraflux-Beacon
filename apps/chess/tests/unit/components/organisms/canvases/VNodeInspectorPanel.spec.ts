@@ -229,6 +229,8 @@ describe('VNodeInspectorPanel', () => {
     await fileBox.trigger('click');
 
     expect(wrapper.emitted('upload:file')).toBeTruthy();
-    expect(wrapper.emitted('upload:file')?.[0]).toEqual([[{ name: 'test.txt' }]]);
+    expect(wrapper.emitted('upload:file')?.[0]).toEqual([
+      [{ name: 'test.txt' }], resourceNode]
+    );
   });
 });
