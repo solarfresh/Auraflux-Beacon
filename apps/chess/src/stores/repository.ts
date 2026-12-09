@@ -150,7 +150,7 @@ export const useRepositoryStore = defineStore('repository', {
         const response = await apiService.repositories.getFiles(targetRepoId);
         if (response.data) {
           this.files = response.data;
-          this.chunks = response.data.chunks || [];
+          this.chunks = response.data.flatMap(file => file.chunks || []);
           if (!this.selectedFileId && this.files.length > 0) {
             this.selectedFileId = this.files[0].id;
           }
