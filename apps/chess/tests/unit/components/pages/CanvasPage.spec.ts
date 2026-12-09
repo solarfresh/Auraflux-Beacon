@@ -10,25 +10,18 @@
  * - Handles API failure rollbacks and canvas loading errors.
  */
 
-import '@/tests/mocks/apiService';
-import '@/tests/mocks/webSocketManager';
 import { createPinia, setActivePinia } from 'pinia';
 
-import type { ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
 import VConceptualMapCanvas from '@/components/organisms/canvases/VConceptualMapCanvas.vue';
+import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
 import CanvasPage from '@/components/pages/CanvasPage.vue';
+import type { ConceptualEdge } from '@/interfaces/canvases';
 import { useCanvasStore } from '@/stores/canvas';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useRouter } from 'vue-router';
 
-vi.mock('vue-router', () => ({
-  useRoute: () => ({
-    params: {
-      canvasId: 'test-canvas-id',
-      projectId: 'test-project-id'
-    }
-  })
-}));
+const router = useRouter();
 
 export const defaultStubs = {
   VueFlow: true,
@@ -158,5 +151,30 @@ describe('CanvasPage.spec.ts', () => {
     expect(store.queueNodePosition).toHaveBeenCalledWith('1', { x: 100, y: 100 });
   });
 
+  it('navigates to file when navigate:file is emitted', async () => {
+    const wrapper = mount(CanvasPage, {
+      global: {
+        stubs: {
+          ...defaultStubs,
+          VNodeInspectorPanel: {
+            template: '<button class="nav-stub" @click="$emit(\'navigate:file\', \'file-456\')"></button>'
+          }
+        },
+      },
+    });
+
+    const store = useCanvasStore();
+    store.selectNode('1');
+    await wrapper.vm.$nextTick();
+
+    const inspector = wrapper.findComponent(VNodeInspectorPanel);
+    expect(inspector.exists()).toBe(true);
+    await inspector.find('.nav-stub').trigger('click');
+
+    expect(router.push).toHaveBeenCalledWith({
+      path: '/projects/test-project-id/repositories/default-repo',
+      query: { fileId: 'file-456' }
+    });
+  });
 });
 

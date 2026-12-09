@@ -18,6 +18,7 @@ export const routes: Array<RouteRecordRaw> = [
     path: '/projects/:projectId/repositories/:repositoryId/',
     name: 'RepositoryPage',
     component: RepositoryPage,
+    props: route => ({ fileId: route.query.fileId })
   },
   {
     path: '/',

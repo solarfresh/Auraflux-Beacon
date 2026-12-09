@@ -233,4 +233,35 @@ describe('VNodeInspectorPanel', () => {
       [{ name: 'test.txt' }], resourceNode]
     );
   });
+
+  it('emits navigate:file when sourceRef chip is clicked', async () => {
+    const resourceNode = {
+      id: '1',
+      label: 'Res Node',
+      type: 'RESOURCE' as const,
+      status: 'DRAFT' as const,
+      sourceRef: { id: 'file-123', label: 'test.ts', iconName: 'File' }
+    };
+    const wrapper = mount(VNodeInspectorPanel, {
+      props: { node: resourceNode },
+      global: {
+        stubs: {
+          VFormField: { template: '<div><slot /></div>' },
+          VInput: true,
+          VSelect: true,
+          VTextarea: true,
+          VBox: { template: '<div><slot /></div>' },
+          VCluster: { template: '<div><slot /></div>' },
+          VEmptyState: true,
+          VChip: { template: '<button class="chip-stub" @click="$emit(\'click\')">{{ label }}</button>', props: ['label'] }
+        }
+      }
+    });
+
+    const chip = wrapper.find('.chip-stub');
+    await chip.trigger('click');
+
+    expect(wrapper.emitted('navigate:file')).toBeTruthy();
+    expect(wrapper.emitted('navigate:file')?.[0]).toEqual(['file-123']);
+  });
 });

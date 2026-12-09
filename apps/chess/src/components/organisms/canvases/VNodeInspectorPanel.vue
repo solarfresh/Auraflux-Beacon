@@ -36,6 +36,7 @@
           :label="localNode.sourceRef.label"
           :icon-name="localNode.sourceRef.iconName || 'File'"
           removable
+          @click="navigateSourceRef"
           @remove="removeSourceRef"
         />
         <VFileUploadBox v-else @change="handleFileUpload" />
@@ -87,6 +88,7 @@ const emit = defineEmits<{
   (e: 'delete:node', id: string): void;
   (e: 'upload:file', files: File[], node: ConceptualNode): void;
   (e: 'delete:file', node: ConceptualNode): void;
+  (e: 'navigate:file', fileId: string): void;
 }>();
 
 const localNode = ref<ConceptualNode | null>(null);
@@ -144,6 +146,12 @@ const handleFileUpload = (files: File[]) => {
 const removeSourceRef = () => {
   if (localNode.value) {
     emit('delete:file', { ...localNode.value });
+  }
+};
+
+const navigateSourceRef = () => {
+  if (localNode.value && localNode.value.sourceRef?.id) {
+    emit('navigate:file', localNode.value.sourceRef.id);
   }
 };
 

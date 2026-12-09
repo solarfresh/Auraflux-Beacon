@@ -1,3 +1,7 @@
+import '@/tests/mocks/apiService';
+import '@/tests/mocks/webSocketManager';
+import '@/tests/mocks/router';
+
 import { config } from '@vue/test-utils'
 import { vi, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'

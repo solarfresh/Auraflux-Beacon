@@ -100,6 +100,7 @@
  * Refactored using Layout Atoms (VBox, VStack, VCluster) and Organisms.
  */
 import { computed, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 // Design System Components
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
@@ -123,6 +124,7 @@ import { useProjectContext } from '@/composables/useProjectContext';
 
 const projectStore = useProjectStore();
 const repositoryStore = useRepositoryStore();
+const route = useRoute();
 const { projectId, repositoryId, syncContext } = useProjectContext();
 
 const activeFile = computed(() => repositoryStore.activeFile);
@@ -135,11 +137,27 @@ onMounted(async () => {
   } else {
     await repositoryStore.fetchData(repositoryId.value || 'default-repository');
   }
+
+  if (route.query.fileId) {
+    const fileId = route.query.fileId as ID;
+    if (repositoryStore.files.some(f => String(f.id) === fileId)) {
+        repositoryStore.selectFile(fileId);
+    }
+  }
 });
 
 watch(() => projectId.value, async (newVal) => {
   if (newVal) {
     await syncContext(newVal);
+  }
+});
+
+watch(() => route.query.fileId, (newFileId) => {
+  if (newFileId) {
+    const fileId = newFileId as ID;
+    if (repositoryStore.files.some(f => String(f.id) === String(fileId))) {
+      repositoryStore.selectFile(fileId);
+    }
   }
 });
 
