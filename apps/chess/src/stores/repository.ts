@@ -198,6 +198,7 @@ export const useRepositoryStore = defineStore('repository', {
         if (response.data) {
           if (response.data.successfulFiles) {
             this.files = this.files.concat(response.data.successfulFiles);
+            return response.data;
           }
         } else {
           console.warn('No data returned from file upload API');
