@@ -49,6 +49,7 @@
           @delete:node="canvasStore.deleteNode"
           @upload:file="uploadNodeSourceRef"
           @delete:file="removeNodeSourceRef"
+          @navigate:file="onNavigateFile"
         />
         <VEdgeInspectorPanel
           v-else-if="canvasStore.selectedEdgeId"
@@ -82,7 +83,7 @@ import type { Connection } from '@vue-flow/core';
 import { useVueFlow } from '@vue-flow/core';
 import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const {
   projectId,
@@ -96,6 +97,7 @@ const {
   removeNodeSourceRef
 } = useProjectContext();
 const route = useRoute();
+const router = useRouter();
 const { setViewport } = useVueFlow();
 useCanvasKeyboardShortcuts();
 
@@ -263,6 +265,19 @@ const onDuplicateNode = async (node: ConceptualNode) => {
     await canvasStore.duplicateNode(node);
   } finally {
     isDuplicating.value = false;
+  }
+};
+
+const onNavigateFile = (fileId: string) => {
+  const currentProjectId = projectId.value || route.params.projectId as string;
+  const currentRepositoryId = repositoryId.value || 'default-repo';
+  if (currentProjectId) {
+    router.push({
+      path: `/projects/${currentProjectId}/repositories/${currentRepositoryId}`,
+      query: { fileId }
+    });
+  } else {
+    console.warn('Cannot navigate: projectId is missing');
   }
 };
 </script>
