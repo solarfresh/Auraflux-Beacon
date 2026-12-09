@@ -144,12 +144,12 @@ watch(() => projectId.value, async (newVal) => {
 });
 
 const deleteFile = (fileId: ID) => {
-  repositoryStore.deleteFile(fileId);
+  repositoryStore.deleteFile(repositoryId.value as ID, fileId);
 }
 
 const uploadFile = (files: File[]) => {
   if (repositoryId.value) {
-    repositoryStore.uploadRepositoryFiles(repositoryId.value as string, files);
+    repositoryStore.uploadRepositoryFiles(repositoryId.value as ID, files);
   }
 }
 </script>

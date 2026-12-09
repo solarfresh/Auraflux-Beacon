@@ -2,7 +2,7 @@ import { ChessEndpoints } from '@/api/endpoints';
 import type { BatchUpdateNodePositionRequest, CanvasGraphResponse, UpdateCanvasRequest, ConceptualEdge, ConceptualNode, CreateEdgeRequest, CreateNodeRequest, UpdateEdgeRequest, UpdateNodeRequest } from '@/interfaces/canvases';
 import type { NodeOperatorRequest, NodeOperatorResponse } from '@/interfaces/nodeOperator';
 import type { Project } from '@/interfaces/project';
-import type { RepositoryFileUploadResult } from '@/interfaces/repository';
+import type { RepositoryFile, RepositoryFileUploadResult } from '@/interfaces/repository';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import { apiClient } from '@auraflux/shared-core/api/apiClient';
 import config from '@auraflux/shared-core/config';
@@ -89,7 +89,7 @@ export const apiService = {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },
-    async getFiles(repositoryId: ID): Promise<AxiosResponse<any>> {
+    async getFiles(repositoryId: ID): Promise<AxiosResponse<RepositoryFile[]>> {
       return apiClient.get(ChessEndpoints.repositories.repositoryFiles(repositoryId), {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
