@@ -34,6 +34,10 @@ export const findNearestEmptyPosition = (
     return false;
   };
 
+  if (targetX == null || targetY == null || isNaN(targetX) || isNaN(targetY)) {
+    return { x: 0, y: 0 };
+  }
+
   if (!hasCollision(targetX, targetY)) {
     return { x: targetX, y: targetY };
   }

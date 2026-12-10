@@ -143,13 +143,26 @@ describe('Canvas Store', () => {
       expect(store.isEdgeSelected('e2')).toBe(false);
     });
 
-    it('newNodePosition should calculate position and return coordinates', () => {
+    it('newNodePosition should calculate position correctly with zoom and viewport', () => {
       const store = useCanvasStore();
-      store.instance.viewport = { x: 0, y: 0, zoom: 1 };
+      // viewport: x=-100, y=-100, zoom=2
+      store.setViewport({ x: -100, y: -100, zoom: 2 });
 
+      const pos = store.newNodePosition;
+      // rawX = (-viewportX + 100) / zoom = (-(-100) + 100) / 2 = 100
+      // rawY = (-viewportY + 100) / zoom = (-(-100) + 100) / 2 = 100
+      expect(pos.x).toBe(100);
+      expect(pos.y).toBe(100);
+    });
+
+    it('newNodePosition should handle null or invalid viewport gracefully', () => {
+      const store = useCanvasStore();
+      store.setViewport({ x: undefined, y: undefined, zoom: undefined } as any);
       const pos = store.newNodePosition;
       expect(pos).toHaveProperty('x');
       expect(pos).toHaveProperty('y');
+      expect(pos.x).not.toBeNull();
+      expect(pos.y).not.toBeNull();
     });
   });
 

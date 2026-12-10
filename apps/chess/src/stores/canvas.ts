@@ -50,8 +50,10 @@ export const useCanvasStore = defineStore('canvas', {
     newNodePosition: (state) => {
       const viewportX = state.instance.viewport?.x ?? 0;
       const viewportY = state.instance.viewport?.y ?? 0;
-      const rawX = -viewportX + 100;
-      const rawY = -viewportY + 100;
+      const zoom = state.instance.viewport?.zoom ?? 1;
+
+      const rawX = (-viewportX + 100) / zoom;
+      const rawY = (-viewportY + 100) / zoom;
       const existingNodes = Array.from(state.instance.conceptualNodes.values());
 
       let resolvedPosition: { x: number; y: number };

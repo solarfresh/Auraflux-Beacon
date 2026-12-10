@@ -4,9 +4,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { ViewportBoundaryError } from '@auraflux/shared-core/errors/canvases';
-import { checkAABBCollision, findNearestEmptyPosition } from '@auraflux/shared-core/services/collisionService';
-import type { ConceptualNode } from '@auraflux/design-system/interfaces/conceptual-map';
+import { ViewportBoundaryError } from '@/errors/canvases';
+import { checkAABBCollision, findNearestEmptyPosition } from '@/services/collisionService';
+import type { ConceptualNode } from '@/interfaces/canvases';
 
 describe('collisionService', () => {
   it('should correctly detect AABB collisions', () => {
@@ -38,5 +38,11 @@ describe('collisionService', () => {
     ];
     // Pass a very small iteration limit to trigger the error quickly
     expect(() => findNearestEmptyPosition(0, 0, 40, 40, nodes, 5)).toThrow(ViewportBoundaryError);
+  });
+
+  it('should handle null or invalid target coordinates gracefully and return default position', () => {
+    const nodes: any[] = [];
+    const pos = findNearestEmptyPosition(null as any, null as any, 100, 100, nodes);
+    expect(pos).toEqual({ x: 0, y: 0 });
   });
 });
