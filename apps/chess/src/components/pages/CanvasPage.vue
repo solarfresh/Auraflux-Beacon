@@ -139,7 +139,10 @@ onMounted(async () => {
   const targetCanvasId = resolvedCanvasId.value || (route.params.canvasId as string) || 'default-canvas';
   webSocketManager.subscribe('node_action_persisted', handleWebSocketMessage);
   await loadCanvas(targetCanvasId);
-  await setViewport(canvasStore.instance.viewport, { duration: 300 });
+  if (canvasStore.instance.viewport) {
+    const { x = 0, y = 0, zoom = 1 } = canvasStore.instance.viewport;
+    await setViewport({ x, y, zoom }, { duration: 300 });
+  }
 });
 
 onUnmounted(() => {
