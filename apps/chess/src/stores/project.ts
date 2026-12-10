@@ -67,5 +67,23 @@ export const useProjectStore = defineStore('project', {
     async setCurrentProjectId(projectId: ID | null): Promise<void> {
       this.currentProjectId = projectId;
     },
+
+    async deleteProject(projectId: ID): Promise<void> {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        await apiService.projects.delete(projectId);
+        this.projects = this.projects.filter(p => p.id !== projectId);
+        if (this.currentProjectId === projectId) {
+          this.currentProjectId = null;
+        }
+      } catch (error: any) {
+        this.error = error.message || 'Failed to delete project';
+        console.error(error);
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
   }
 })

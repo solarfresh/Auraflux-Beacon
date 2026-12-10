@@ -25,6 +25,11 @@ export const apiService = {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
       });
     },
+    async delete(projectId: ID): Promise<AxiosResponse<void>> {
+      return apiClient.delete<void>(ChessEndpoints.projects.projectDetail(projectId), {
+        serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+      });
+    },
   },
   canvases: {
     async getGraph(canvasId: ID): Promise<AxiosResponse<CanvasGraphResponse>> {

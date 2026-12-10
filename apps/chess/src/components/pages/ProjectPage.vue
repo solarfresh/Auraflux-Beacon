@@ -29,7 +29,18 @@
               :key="project.id"
               :project="project"
               @click="navigateToProject(project)"
-            />
+            >
+              <template #actions>
+                <VButton
+                  icon-name="Trash"
+                  intent="danger"
+                  surface="ghost"
+                  size="sm"
+                  :loading="projectStore.isLoading"
+                  @click.stop="deleteProject(project.id)"
+                />
+              </template>
+            </ProjectCard>
           </VGrid>
         </VBox>
 
@@ -73,8 +84,10 @@ import ProjectCard from '@/components/organisms/projects/ProjectCard.vue';
 import VInteractivePlaceholder from '@auraflux/design-system/components/molecules/resources/VInteractivePlaceholder.vue';
 import VEmptyState from '@auraflux/design-system/components/molecules/indicators/VEmptyState.vue';
 import ProjectModal from '@/components/organisms/projects/ProjectModal.vue';
+import VButton from '@auraflux/design-system/components/atoms/buttons/VButton.vue';
 
 import type { Project } from '@/interfaces/project';
+import type { ID } from '@auraflux/design-system/interfaces/core';
 
 const router = useRouter();
 const projectStore = useProjectStore();
@@ -130,6 +143,10 @@ const handleProjectEditting = async () => {
     updatedAt: new Date().toISOString()
   }
   projectStore.createProject(localProject.value);
+};
+
+const deleteProject = async (id: ID) => {
+  await projectStore.deleteProject(id);
 };
 
 const navigateToProject = (project: Project) => {
