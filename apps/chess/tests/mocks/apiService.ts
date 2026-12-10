@@ -2,8 +2,33 @@ import { vi } from 'vitest';
 
 export const mockApiService = {
   projects: {
-    get: vi.fn().mockResolvedValue({ data: [] }),
-    create: vi.fn().mockResolvedValue({ data: {} })
+      get: vi.fn().mockResolvedValue({
+        data: [
+          {
+            id: 'proj-1',
+            name: 'Test Project 1',
+            description: 'Description 1',
+            canvasId: 'c-1',
+            status: 'LOCKED',
+            tags: ['vue', 'test'],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+        ]
+      }),
+      delete: vi.fn().mockResolvedValue({ data: true }),
+      create: vi.fn().mockResolvedValue({
+        data: {
+          id: 'proj-new',
+          name: 'New Project',
+          description: '',
+          canvasId: 'c-new',
+          status: 'LOCKED',
+          tags: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        }
+      })
   },
   canvases: {
     getGraph: vi.fn(),
