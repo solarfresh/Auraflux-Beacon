@@ -176,5 +176,26 @@ describe('CanvasPage.spec.ts', () => {
       query: { fileId: 'file-456' }
     });
   });
+
+  /**
+   * Tests defensive viewport initialization on mount.
+   * Ensures that when the canvas viewport data has partial or undefined fields,
+   * the store/component falls back safely to default coordinates (x=0, y=0, zoom=1).
+   */
+  it('handles robust viewport initialization defensively when viewport is missing or partial', async () => {
+    const store = useCanvasStore();
+    vi.spyOn(store, 'getCanvas').mockImplementation(async () => {
+      store.setViewport({ x: undefined, y: undefined, zoom: undefined } as any);
+    });
+
+    mount(CanvasPage, {
+      global: {
+        stubs: defaultStubs,
+      },
+    });
+
+    await flushPromises();
+    expect(store.instance.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
+  });
 });
 
