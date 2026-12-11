@@ -149,10 +149,10 @@ describe('Canvas Store', () => {
       store.setViewport({ x: -100, y: -100, zoom: 2 });
 
       const pos = store.newNodePosition;
-      // rawX = (-viewportX + 100) / zoom = (-(-100) + 100) / 2 = 100
-      // rawY = (-viewportY + 100) / zoom = (-(-100) + 100) / 2 = 100
-      expect(pos.x).toBe(100);
-      expect(pos.y).toBe(100);
+      // rawX = -viewportX / zoom + 100
+      // rawY = -viewportY / zoom + 100
+      expect(pos.x).toBe(150);
+      expect(pos.y).toBe(150);
     });
 
     it('newNodePosition should handle null or invalid viewport gracefully', () => {
