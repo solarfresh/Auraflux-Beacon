@@ -53,7 +53,8 @@ export function computeAvailableNodeActions(
       break
     case 'QUERY':
       actions = [
-        { id: 'QueryFramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('QueryFramingAgent') },
+        { id: 'QueryExplore', label: 'Explore Forward', iconName: 'Cube', onClick: () => triggerAction('QueryExplore') },
+        { id: 'SignalProbe', label: 'Signal Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('SignalProbe') },
       ]
       break
     case 'ENTITY':
