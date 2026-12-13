@@ -3,6 +3,7 @@ import '@/tests/mocks/apiService';
 import { setActivePinia, createPinia } from 'pinia';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useCanvasStore } from '@/stores/canvas';
+import { useToastStore } from '@auraflux/shared-core/stores/toast';
 import { apiService } from '@/api/apiService';
 import { CanvasLoadError } from '@/errors/canvases';
 
@@ -257,6 +258,17 @@ describe('Canvas Store', () => {
         payload: { payload: { canvas_id: 'canvas-1', session_id: 'session-1', persisted_nodes: [], persisted_edges: [] } }
       } as any);
       expect(store.isNodeExecuting('node-1')).toBe(false);
+    });
+
+    it('handleWebSocketMessage shows success, empty, and error toasts', () => {
+      const store = useCanvasStore();
+      store.instance.id = 'canvas-1';
+      const toastStore = useToastStore();
+      store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'success', payload: { canvas_id: 'canvas-1', persisted_nodes: [{ id: 'n1', position: { x: 1, y: 1 } }], persisted_edges: [] } } } as any);
+      store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'success', payload: { canvas_id: 'canvas-1', persisted_nodes: [], persisted_edges: [] } } } as any);
+      store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'error', payload: { canvas_id: 'canvas-1', error: 'boom' } } } as any);
+      expect(toastStore.toasts.map((toast) => toast.message)).toEqual(['已產出新節點', '沒有產出新節點', '執行失敗，請再試一次']);
+      expect(toastStore.toasts.map((toast) => toast.intent)).toEqual(['success', 'info', 'danger']);
     });
 
     it('selection actions should correctly manage selectedNodeId and selectedEdgeId', () => {
