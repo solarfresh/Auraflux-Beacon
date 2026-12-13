@@ -19,6 +19,7 @@ export interface NodeOperatorRequest {
 
 export interface NodeOperatorResponse {
   status: string;
+  sessionId?: string;
   data: Record<string, any>;
   timestamp: string;
 }

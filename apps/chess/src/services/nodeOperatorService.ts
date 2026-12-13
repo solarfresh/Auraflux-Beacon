@@ -4,6 +4,7 @@ import type { ConceptualNode } from '@/interfaces/canvases'
 import { ActionType } from '@/interfaces/nodeOperator'
 import type { ID } from '@auraflux/design-system/interfaces/core'
 import { ActionDefinition } from '@auraflux/design-system/interfaces/navs'
+import { useCanvasStore } from '@/stores/canvas'
 
 export function computeAvailableNodeActions(
   node: ConceptualNode,
@@ -25,6 +26,9 @@ export function computeAvailableNodeActions(
         nodeId: node.id,
         actionType
       })
+      if (response.data?.sessionId) {
+        useCanvasStore().trackActionSession(response.data.sessionId, node.id)
+      }
       return response.data
     } catch (error) {
       console.error('Failed to trigger operator:', error)
