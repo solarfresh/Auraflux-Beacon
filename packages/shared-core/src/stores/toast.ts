@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
+import type { IntentToken } from '@auraflux/design-system/interfaces/theme';
 
-export type ToastIntent = 'success' | 'info' | 'warning' | 'danger';
+export type ToastIntent = Extract<IntentToken, 'success' | 'info' | 'warning' | 'danger'>;
 
 export interface Toast {
   id: number;
