@@ -1,6 +1,6 @@
 <template>
-  <VBox tag="div" class="h-screen w-screen flex flex-col overflow-hidden" intent="neutral" surface="soft">
-    <VBox tag="header" class="h-14 border-b flex items-center px-6 justify-between shrink-0" intent="neutral" border="bottom" surface="soft">
+  <VBox tag="div" class="h-screen w-screen flex flex-col overflow-hidden" intent="neutral" surface="base">
+    <VBox tag="header" class="h-14 flex items-center px-6 justify-between shrink-0" intent="neutral" border="bottom" surface="soft">
       <VTypography tag="h1" size="lg" weight="bold" intent="brand">Auraflux Chess - Knowledge Graph Canvas</VTypography>
       <VButton variant="primary" size="sm" :disabled="isAdding" @click="addNode">
         Add Node
@@ -15,7 +15,7 @@
           :selected-node-id="canvasStore.selectedNodeId"
           :selected-edge-id="canvasStore.selectedEdgeId"
           intent="neutral"
-          surface="soft"
+          surface="base"
           @connect="onConnect"
           @node-click="selectNode"
           @node-drag-stop="onNodeDragStop"
