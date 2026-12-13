@@ -61,7 +61,7 @@ import VTypography from '@auraflux/design-system/components/atoms/indicators/VTy
 import VCluster from '@auraflux/design-system/components/atoms/layout/VCluster.vue';
 import VTooltip from '@auraflux/design-system/components/molecules/indicators/VTooltip.vue';
 import { NODE_THEMES } from '@auraflux/design-system/constants/theme';
-import type { NodeProps } from '@vue-flow/core';
+import type { NodeProps } from '@xyflow/vue';
 import { computed } from 'vue';
 
 const props = defineProps<NodeProps<ConceptualNode> & {

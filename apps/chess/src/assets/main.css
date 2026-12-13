@@ -1,8 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@import "@vue-flow/core/dist/style.css";
-@import "@vue-flow/core/dist/theme-default.css";
+@import "@xyflow/vue/style.css";
 
 @source "../../../../packages/design-system/src/**/*.vue";
 @source "../../../../packages/design-system/src/**/*.ts";

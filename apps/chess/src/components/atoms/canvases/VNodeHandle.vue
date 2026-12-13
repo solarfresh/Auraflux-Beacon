@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Handle, type Position } from '@vue-flow/core';
+import { Handle, type Position } from '@xyflow/vue';
 import type { IntentToken, SurfaceToken, AttentionToken } from '@auraflux/design-system/interfaces/theme';
 import { resolveSurfaceStyle } from '@auraflux/design-system/utils/theme';
 

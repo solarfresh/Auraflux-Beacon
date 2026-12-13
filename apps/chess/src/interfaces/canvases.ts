@@ -1,7 +1,7 @@
 import type { EntityStatus, ID } from '@auraflux/design-system/interfaces/core';
 import type { LinkItem } from '@auraflux/design-system/interfaces/navs';
 import type { AttentionToken, IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
-import type { Connection, Position, ViewportTransform } from '@vue-flow/core';
+import type { Connection, Position, ViewportTransform } from '@xyflow/vue';
 import type { Ref } from 'vue';
 
 export type NodeType =
