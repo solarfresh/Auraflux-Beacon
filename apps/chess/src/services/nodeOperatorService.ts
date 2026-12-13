@@ -39,7 +39,7 @@ export function computeAvailableNodeActions(
     case 'CONCEPT':
       actions = [
         { id: 'ConceptInquiryAgent', label: 'Inquiring', iconName: 'MagnifyingGlass', onClick: () => triggerAction('ConceptInquiryAgent') },
-        { id: 'ConceptFramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('ConceptFramingAgent') },
+        { id: 'ConceptProbe', label: 'Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('ConceptProbe') },
       ]
       break
     case 'INSIGHT':
@@ -54,7 +54,7 @@ export function computeAvailableNodeActions(
     case 'QUERY':
       actions = [
         { id: 'QueryExplore', label: 'Explore Forward', iconName: 'Cube', onClick: () => triggerAction('QueryExplore') },
-        { id: 'SignalProbe', label: 'Signal Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('SignalProbe') },
+        { id: 'QueryProbe', label: 'Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('QueryProbe') },
       ]
       break
     case 'ENTITY':
