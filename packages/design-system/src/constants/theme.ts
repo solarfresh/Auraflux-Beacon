@@ -114,6 +114,8 @@ export const SHARED_FONT_WEIGHT_CLASSES: Record<FontWeightToken, string> = {
   extrabold: 'font-extrabold'
 };
 
+// Note: padding and gap tokens intentionally differ at xs/sm (padding 8/12px, gap 4/8px);
+// small components need more inner padding than inter-item gap. Values converge from md up.
 export const SHARED_GAP_CLASSES: Record<GapSizeToken, string> = {
   none: 'gap-0',
   xs: 'gap-1', // 4px
@@ -142,11 +144,11 @@ export const SHARED_PADDING_CLASSES: Record<SpacingToken, string> = {
 
 export const SHARED_ROUNDED_CLASSES: Record<RoundedToken, string> = {
   none: 'rounded-none',
-  sm: 'rounded-sm',
-  md: 'rounded-md',
-  lg: 'rounded-lg',
-  xl: 'rounded-xl',
-  '2xl': 'rounded-2xl',
+  sm: 'rounded',
+  md: 'rounded-xl',
+  lg: 'rounded-2xl',
+  xl: 'rounded-[20px]',
+  '2xl': 'rounded-3xl',
   full: 'rounded-full',
 };
 
@@ -195,7 +197,7 @@ export const SHARED_COMPONENT_SIZE_CLASSES: Record<ComponentSizeToken, { badge: 
     control: 'px-5 py-2.5 text-base',
     iconButton: 'p-2.5',
     icon: 'w-6 h-6',
-    text: 'text-md'
+    text: 'text-base'
   },
   lg: {
     badge: 'px-3 py-1.5 text-base',
@@ -280,7 +282,7 @@ export const BRAND_SURFACE_MAP: SurfaceStyleMap = {
   solid: {
     bg: 'bg-indigo-500',
     text: 'text-white',
-    border: 'text-white',
+    border: 'border-indigo-500',
     hover: 'hover:bg-indigo-600',
     focus: 'focus-visible:ring-indigo-500',
   },
@@ -318,7 +320,7 @@ export const SUCCESS_SURFACE_MAP: SurfaceStyleMap = {
   solid: {
     bg: 'bg-emerald-500',
     text: 'text-white',
-    border: 'text-white',
+    border: 'border-emerald-500',
     hover: 'hover:bg-emerald-600',
     focus: 'focus-visible:ring-emerald-500',
   },
@@ -356,7 +358,7 @@ export const WARNING_SURFACE_MAP: SurfaceStyleMap = {
   solid: {
     bg: 'bg-amber-500',
     text: 'text-white',
-    border: 'text-white',
+    border: 'border-amber-500',
     hover: 'hover:bg-amber-600',
     focus: 'focus-visible:ring-amber-500',
   },
@@ -394,7 +396,7 @@ export const DANGER_SURFACE_MAP: SurfaceStyleMap = {
   solid: {
     bg: 'bg-rose-500',
     text: 'text-white',
-    border: 'text-white',
+    border: 'border-rose-500',
     hover: 'hover:bg-rose-600',
     focus: 'focus-visible:ring-rose-500',
   },
@@ -425,35 +427,35 @@ export const INFO_SURFACE_MAP: SurfaceStyleMap = {
   base: {
     bg: 'bg-transparent',
     text: 'text-sky-600',
-    border: 'border border-sky-600',
+    border: 'border-sky-600',
     hover: 'hover:bg-transparent',
     focus: 'focus-visible:ring-sky-500',
   },
   solid: {
     bg: 'bg-sky-500',
     text: 'text-white',
-    border: 'text-white',
+    border: 'border-sky-500',
     hover: 'hover:bg-sky-600',
     focus: 'focus-visible:ring-sky-500',
   },
   soft: {
     bg: 'bg-sky-50',
     text: 'text-sky-900',
-    border: 'border border-sky-200',
+    border: 'border-sky-200',
     hover: 'hover:bg-sky-100',
     focus: 'focus-visible:ring-sky-500',
   },
   outline: {
     bg: 'bg-transparent',
     text: 'text-sky-600',
-    border: 'border border-sky-300',
+    border: 'border-sky-300',
     hover: 'hover:bg-sky-50',
     focus: 'focus-visible:ring-sky-500',
   },
   ghost: {
     bg: 'bg-transparent',
     text: 'text-sky-400',
-    border: 'border border-sky-200',
+    border: 'border-sky-200',
     hover: 'hover:bg-sky-50',
     focus: 'focus-visible:ring-sky-500',
   },
