@@ -14,7 +14,7 @@
 
     <!-- Main Panel Container: Supports smooth collapse/expand via dynamic width -->
     <VBox
-      class="h-full transition-all duration-200 overflow-hidden flex flex-col"
+      class="h-full transition-all duration-200 overflow-hidden flex flex-col shadow-lg"
       :class="isExpanded ? 'w-80' : 'w-0'"
       :intent="intent"
       :surface="surface"
