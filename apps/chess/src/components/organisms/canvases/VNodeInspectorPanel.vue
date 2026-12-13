@@ -65,9 +65,6 @@
     <VEmptyState v-else title="No Node Selected" description="Select a node to inspect" icon="CursorArrowRays" />
   </VBox>
 </template>
-    <VEmptyState v-else title="No Node Selected" description="Select a node to inspect" icon="CursorArrowRays" />
-  </VBox>
-</template>
 
 <script setup lang="ts">
 import type { ConceptualNode, NodeType } from '@/interfaces/canvases';
