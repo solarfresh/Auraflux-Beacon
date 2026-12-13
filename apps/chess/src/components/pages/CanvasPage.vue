@@ -14,6 +14,7 @@
           :edges="canvasStore.edges"
           :selected-node-id="canvasStore.selectedNodeId"
           :selected-edge-id="canvasStore.selectedEdgeId"
+          :viewport="canvasStore.instance.viewport"
           intent="neutral"
           surface="base"
           @connect="onConnect"
@@ -80,7 +81,6 @@ import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { WebSocketMessage } from '@auraflux/shared-core/interfaces/notification';
 import { webSocketManager } from '@auraflux/shared-core/services/webSocketManager';
 import type { Connection } from '@xyflow/vue';
-import { useVueFlow } from '@xyflow/vue';
 import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -98,7 +98,6 @@ const {
 } = useProjectContext();
 const route = useRoute();
 const router = useRouter();
-const { setViewport } = useVueFlow();
 useCanvasKeyboardShortcuts();
 
 const isAdding = ref(false);
@@ -139,10 +138,6 @@ onMounted(async () => {
   const targetCanvasId = resolvedCanvasId.value || (route.params.canvasId as string) || 'default-canvas';
   webSocketManager.subscribe('node_action_persisted', handleWebSocketMessage);
   await loadCanvas(targetCanvasId);
-  if (canvasStore.instance.viewport) {
-    const { x = 0, y = 0, zoom = 1 } = canvasStore.instance.viewport;
-    await setViewport({ x, y, zoom }, { duration: 300 });
-  }
 });
 
 onUnmounted(() => {
