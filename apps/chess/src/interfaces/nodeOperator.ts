@@ -7,7 +7,7 @@ export type ActionType =
   | 'ConceptProbe'
   | 'QueryExplore'
   | 'QueryProbe'
-  | 'ConceptInquiryAgent'
+  | 'ConceptExplore'
   | 'HypothesisAnalysisAgent'
   | 'BoundaryAgent'
   | 'LogicCritiqueAgent';
