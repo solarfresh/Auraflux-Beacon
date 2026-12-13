@@ -30,7 +30,7 @@ import type { CanvasViewportEvent, ConceptualEdge, ConceptualNode } from '@/inte
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
-import { MarkerType, VueFlow, type Connection, type Edge, type Node } from '@vue-flow/core';
+import { MarkerType, VueFlow, type Connection, type Edge, type Node } from '@xyflow/vue';
 import { computed } from 'vue';
 
 const props = defineProps<{

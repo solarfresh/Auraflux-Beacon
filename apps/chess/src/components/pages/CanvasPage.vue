@@ -79,8 +79,8 @@ import VInspectorPanel from '@auraflux/design-system/components/organisms/layout
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { WebSocketMessage } from '@auraflux/shared-core/interfaces/notification';
 import { webSocketManager } from '@auraflux/shared-core/services/webSocketManager';
-import type { Connection } from '@vue-flow/core';
-import { useVueFlow } from '@vue-flow/core';
+import type { Connection } from '@xyflow/vue';
+import { useVueFlow } from '@xyflow/vue';
 import { debounce } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

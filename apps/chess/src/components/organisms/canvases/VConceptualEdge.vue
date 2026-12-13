@@ -28,7 +28,7 @@
 import type { ConceptualEdge } from '@/interfaces/canvases';
 import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@vue-flow/core';
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/vue';
 import { computed } from 'vue';
 
 const props = defineProps<EdgeProps<ConceptualEdge>>();
