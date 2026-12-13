@@ -4,54 +4,75 @@
     :surface="surface"
     :padding="padding"
     :border="border"
+    class="flex flex-col gap-4"
   >
     <template v-if="localNode">
-      <VFormField label="Node Label" :error="labelError">
-        <VInput v-model="localNode.label" @input="validateLabel" />
-      </VFormField>
+      <VBox class="flex flex-col gap-2 pb-3" border="bottom" intent="neutral" surface="soft">
+        <VTypography tag="h2" size="lg" weight="bold">{{ localNode.label || 'Untitled' }}</VTypography>
+        <VCluster spacing="xs">
+          <VBadge size="sm" intent="brand" surface="soft">{{ localNode.type }}</VBadge>
+          <VBadge size="sm" intent="neutral" surface="outline">{{ localNode.status }}</VBadge>
+        </VCluster>
+        <VActionGroup v-if="props.nodeActions && props.nodeActions.length" :actions="props.nodeActions" size="sm" intent="brand" surface="solid" @action="handleAction" />
+      </VBox>
 
-      <VFormField label="Node Type">
-        <VSelect v-model="localNode.type">
-          <option v-for="t in nodeTypes" :key="t" :value="t">{{ t }}</option>
-        </VSelect>
-      </VFormField>
+      <VBox class="flex flex-col gap-3">
+        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Content</VTypography>
+        <VFormField label="Node Label" :error="labelError">
+          <VInput v-model="localNode.label" @input="validateLabel" />
+        </VFormField>
+        <VFormField label="Node Type">
+          <VSelect v-model="localNode.type">
+            <option v-for="t in nodeTypes" :key="t" :value="t">{{ t }}</option>
+          </VSelect>
+        </VFormField>
+        <VFormField label="Content">
+          <VTextarea v-model="localNode.content" />
+        </VFormField>
+        <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
+          <VChip
+            v-if="localNode.sourceRef?.label"
+            :label="localNode.sourceRef.label"
+            :icon-name="localNode.sourceRef.iconName || 'File'"
+            removable
+            @click="navigateSourceRef"
+            @remove="removeSourceRef"
+          />
+          <VFileUploadBox v-else @change="handleFileUpload" />
+        </VFormField>
+      </VBox>
 
-      <VFormField label="Status">
-        <VSelect v-model="localNode.status">
-          <option v-for="s in entityStatuses" :key="s" :value="s">{{ s }}</option>
-        </VSelect>
-      </VFormField>
+      <VBox class="flex flex-col gap-3">
+        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Rationale</VTypography>
+        <VFormField label="Rationale">
+          <VTextarea v-model="localNode.rationale" />
+        </VFormField>
+      </VBox>
 
-      <VFormField label="Content">
-        <VTextarea v-model="localNode.content" />
-      </VFormField>
+      <VBox class="flex flex-col gap-3">
+        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Status</VTypography>
+        <VFormField label="Status">
+          <VSelect v-model="localNode.status">
+            <option v-for="s in entityStatuses" :key="s" :value="s">{{ s }}</option>
+          </VSelect>
+        </VFormField>
+      </VBox>
 
-      <VFormField label="Rationale">
-        <VTextarea v-model="localNode.rationale" />
-      </VFormField>
-
-      <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
-        <VChip
-          v-if="localNode.sourceRef?.label"
-          :label="localNode.sourceRef.label"
-          :icon-name="localNode.sourceRef.iconName || 'File'"
-          removable
-          @click="navigateSourceRef"
-          @remove="removeSourceRef"
-        />
-        <VFileUploadBox v-else @change="handleFileUpload" />
-      </VFormField>
-
-      <VCluster spacing="xs" class="mt-4">
-        <VActionGroup :actions="nodeActions" @action="handleAction" />
-      </VCluster>
+      <VBox class="pt-3" border="top" intent="neutral" surface="soft">
+        <VActionGroup :actions="baseActions" size="sm" @action="handleAction" />
+      </VBox>
     </template>
+    <VEmptyState v-else title="No Node Selected" description="Select a node to inspect" icon="CursorArrowRays" />
+  </VBox>
+</template>
     <VEmptyState v-else title="No Node Selected" description="Select a node to inspect" icon="CursorArrowRays" />
   </VBox>
 </template>
 
 <script setup lang="ts">
 import type { ConceptualNode, NodeType } from '@/interfaces/canvases';
+import VBadge from '@auraflux/design-system/components/atoms/indicators/VBadge.vue';
+import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
 import VInput from '@auraflux/design-system/components/atoms/forms/VInput.vue';
 import VSelect from '@auraflux/design-system/components/atoms/forms/VSelect.vue';
 import VTextarea from '@auraflux/design-system/components/atoms/forms/VTextarea.vue';
@@ -155,9 +176,7 @@ const navigateSourceRef = () => {
   }
 };
 
-const nodeActions = computed<ActionDefinition[]>(() => {
-  const customActions = props.nodeActions || [];
-  const baseActions: ActionDefinition[] = [
+const baseActions = computed<ActionDefinition[]>(() => [
     {
       id: 'update',
       label: 'Update',
@@ -182,10 +201,7 @@ const nodeActions = computed<ActionDefinition[]>(() => {
       disabled: false,
       onClick: deleteNode
     }
-  ];
-
-  return [...baseActions, ...customActions];
-});
+  ]);
 
 const handleAction = (actionId: string) => {
   if (actionId === 'update') {
