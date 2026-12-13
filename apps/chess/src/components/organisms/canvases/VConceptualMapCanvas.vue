@@ -5,6 +5,7 @@
       :edges="mappedEdges"
       :node-types="nodeTypes"
       :edge-types="edgeTypes"
+      :viewport="viewport"
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
       @pane-click="emit('pane-click')"
@@ -38,6 +39,7 @@ const props = defineProps<{
   edges: ConceptualEdge[];
   selectedNodeId?: ID | null;
   selectedEdgeId?: ID | null;
+  viewport?: { x: number; y: number; zoom: number };
   isEditing?: boolean;
   intent?: IntentToken;
   surface?: SurfaceToken;
