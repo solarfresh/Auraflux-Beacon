@@ -9,11 +9,12 @@
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
       @pane-click="emit('pane-click')"
-      @move="onViewportChange"
-      @zoom="onViewportChange"
+      @viewport-change="onViewportChange"
       @connect="onConnect"
       @node-drag-stop="onNodeDragStop"
-      @edge-update="onEdgeUpdate"
+      @reconnect="onEdgeUpdate"
+      @nodes-change="onNodesChange"
+      @edges-change="onEdgesChange"
     >
       <template v-for="name in nodeSlotNames" :key="name" #[name]="nodeProps">
         <slot
@@ -27,12 +28,12 @@
 
 <script setup lang="ts">
 import { edgeTypes, nodeTypes } from '@/constants/canvases';
-import type { CanvasViewportEvent, ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
+import type { ConceptualEdge, ConceptualNode } from '@/interfaces/canvases';
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import { MarkerType, VueFlow, type Connection, type Edge, type Node } from '@xyflow/vue';
-import { computed } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = defineProps<{
   nodes: ConceptualNode[];
@@ -47,18 +48,20 @@ const props = defineProps<{
 
 const nodeSlotNames = Object.keys(nodeTypes).map(t => `node-${t}`);
 
-const mappedNodes = computed<Node[]>(() => props.nodes.map(node => ({
+const mappedNodes = ref<Node[]>([]);
+watch([() => props.nodes, () => props.selectedNodeId], ([nodes]) => { mappedNodes.value = nodes.map(node => ({
   id: node.id,
   type: node.type || 'CONCEPT',
   label: node.label,
   position: node.position || { x: 0, y: 0 },
   selected: node.id === props.selectedNodeId,
   data: node
-})));
+})); }, { immediate: true });
 
-const mappedEdges = computed<Edge[]>(() => props.edges.map(edge => ({
+const mappedEdges = ref<Edge[]>([]);
+watch([() => props.edges, () => props.selectedEdgeId], ([edges]) => { mappedEdges.value = edges.map(edge => ({
   ...edge,
-  updatable: true,
+  reconnectable: true,
   markerEnd: {
     type: MarkerType.ArrowClosed,
     width: 20,
@@ -66,7 +69,7 @@ const mappedEdges = computed<Edge[]>(() => props.edges.map(edge => ({
   },
   selected: edge.id === props.selectedEdgeId,
   data: edge
-})));
+})); }, { immediate: true });
 
 const emit = defineEmits<{
   (e: 'add-node'): void;
@@ -108,11 +111,16 @@ const onEdgeUpdate = ({ edge, connection }: { edge: Edge; connection: Connection
   emit('edge-update', edge, connection);
 };
 
-const onViewportChange = (event: CanvasViewportEvent) => {
-  const transform = event.viewport || event.flowTransform;
-  if (!transform) return;
-  const { x, y, zoom } = transform;
-  emit('viewport-change', { x, y, zoom });
+const onViewportChange = (viewport: { x: number; y: number; zoom: number }) => {
+  emit('viewport-change', viewport);
+};
+
+const onNodesChange = (changeset: { applyTo: (nodes: Node[]) => Node[] }) => {
+  mappedNodes.value = changeset.applyTo(mappedNodes.value);
+};
+
+const onEdgesChange = (changeset: { applyTo: (edges: Edge[]) => Edge[] }) => {
+  mappedEdges.value = changeset.applyTo(mappedEdges.value);
 };
 </script>
 
