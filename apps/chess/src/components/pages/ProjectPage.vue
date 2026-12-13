@@ -59,7 +59,7 @@
     </VBox>
   </VBox>
 
-  <VBox tag="main" class="w-full min-h-screen bg-slate-50">
+  <VBox tag="main" class="w-full min-h-screen" intent="neutral" surface="soft">
     <ProjectModal
       :is-open="isEditModalOpen"
       :project="localProject"

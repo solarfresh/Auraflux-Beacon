@@ -101,7 +101,7 @@
                 <VBox
                   border="top"
                   padding="none"
-                  class="pt-1.5 border-slate-100"
+                  class="pt-1.5" intent="neutral" surface="soft"
                 >
                   <VCluster justify="between" align="center" fullWidth>
                     <VTypography
