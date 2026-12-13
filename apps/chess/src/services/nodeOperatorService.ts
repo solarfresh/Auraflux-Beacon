@@ -39,7 +39,6 @@ export function computeAvailableNodeActions(
     case 'CONCEPT':
       actions = [
         { id: 'ConceptInquiryAgent', label: 'Inquiring', iconName: 'MagnifyingGlass', onClick: () => triggerAction('ConceptInquiryAgent') },
-        { id: 'ConceptFramingAgent', label: 'Framing', iconName: 'Cube', onClick: () => triggerAction('ConceptFramingAgent') },
         { id: 'ConceptProbe', label: 'Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('ConceptProbe') },
       ]
       break

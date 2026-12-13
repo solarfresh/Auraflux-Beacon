@@ -4,7 +4,6 @@ import type { MessageType } from '@auraflux/shared-core/interfaces/notification'
 
 export type ActionType =
   | 'DecompositionAgent'
-  | 'ConceptFramingAgent'
   | 'ConceptProbe'
   | 'QueryExplore'
   | 'QueryProbe'
