@@ -11,6 +11,7 @@ export interface CanvasState {
   selectedNodeId: ID | null;
   selectedEdgeId: ID | null;
   pendingPositions: Map<ID, { x: number; y: number }>;
+  actionSessions: Map<string, ID>;
   isLoading: boolean;
   error: string | null;
 };
@@ -35,6 +36,7 @@ export const useCanvasStore = defineStore('canvas', {
     selectedNodeId: null,
     selectedEdgeId: null,
     pendingPositions: new Map<ID, { x: number; y: number }>(),
+    actionSessions: new Map<string, ID>(),
     isLoading: false,
     error: null,
   }),
@@ -284,6 +286,14 @@ export const useCanvasStore = defineStore('canvas', {
     },
     persistViewPort() {
       apiService.canvases.updateGraph(this.instance.id, {viewport: this.instance.viewport});
+    },
+    trackActionSession(sessionId: string, nodeId: ID) {
+      this.actionSessions.set(sessionId, nodeId);
+    },
+    resolveActionSession(sessionId: string): ID | null {
+      const nodeId = this.actionSessions.get(sessionId) ?? null;
+      this.actionSessions.delete(sessionId);
+      return nodeId;
     },
     queueNodePosition(nodeId: ID, position: { x: number; y: number }) {
       this.pendingPositions.set(nodeId, position);

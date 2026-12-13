@@ -239,6 +239,14 @@ describe('Canvas Store', () => {
       expect(store.instance.conceptualEdges[0].id).toBe('e-ws');
     });
 
+    it('trackActionSession and resolveActionSession correlate session to node', () => {
+      const store = useCanvasStore();
+      store.trackActionSession('session-1', 'node-1');
+      expect(store.resolveActionSession('session-1')).toBe('node-1');
+      expect(store.resolveActionSession('session-1')).toBe(null);
+      expect(store.resolveActionSession('unknown')).toBe(null);
+    });
+
     it('selection actions should correctly manage selectedNodeId and selectedEdgeId', () => {
       const store = useCanvasStore();
       store.selectNode('n1');
