@@ -19,7 +19,7 @@
     >
       <template #header>
         <VCluster justify="between" align="center">
-          <VTypography size="xs" weight="bold" class="uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+          <VTypography size="xs" weight="bold" intent="neutral" surface="soft" class="uppercase px-2 py-0.5 rounded">
             {{ props.data.type }}
           </VTypography>
         </VCluster>
@@ -46,7 +46,7 @@
   >
     <template #header>
       <VCluster justify="between" align="center">
-        <VTypography size="xs" weight="bold" class="uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+        <VTypography size="xs" weight="bold" intent="neutral" surface="soft" class="uppercase px-2 py-0.5 rounded">
           {{ props.data.type }}
         </VTypography>
       </VCluster>
