@@ -3,6 +3,7 @@
     <template v-for="action in visibleActions" :key="action.id">
       <VTooltip v-if="action.tooltip" :content="action.tooltip">
         <VButton
+          :size="size"
           :intent="intent"
           :surface="surface"
           :disabled="disabled || action.disabled"
@@ -16,6 +17,7 @@
       </VTooltip>
       <VButton
         v-else
+        :size="size"
         :intent="intent"
         :surface="surface"
         :disabled="disabled || action.disabled"
@@ -35,6 +37,7 @@
     >
       <template #trigger>
         <VButton
+          :size="size"
           :intent="intent"
           :surface="surface"
         >...</VButton>
@@ -68,7 +71,7 @@ import VCluster from '@auraflux/design-system/components/atoms/layout/VCluster.v
 import VDropdownMenu from '@auraflux/design-system/components/molecules/layout/VDropdownMenu.vue';
 import VTooltip from '@auraflux/design-system/components/molecules/indicators/VTooltip.vue';
 import type { ActionDefinition } from '@auraflux/design-system/interfaces/navs';
-import type { IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
+import type { ComponentSizeToken, IntentToken, SurfaceToken } from '@auraflux/design-system/interfaces/theme';
 import { computed, ref } from 'vue';
 
 interface Props {
@@ -77,11 +80,13 @@ interface Props {
   intent?: IntentToken;
   surface?: SurfaceToken;
   disabled?: boolean;
+  size?: ComponentSizeToken;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   maxVisible: 3,
   disabled: false,
+  size: 'md',
 });
 
 const emit = defineEmits<{
