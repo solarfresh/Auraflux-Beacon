@@ -247,6 +247,18 @@ describe('Canvas Store', () => {
       expect(store.resolveActionSession('unknown')).toBe(null);
     });
 
+    it('handleWebSocketMessage clears executing node by session, including empty result', () => {
+      const store = useCanvasStore();
+      store.instance.id = 'canvas-1';
+      store.markNodeExecuting('node-1');
+      store.trackActionSession('session-1', 'node-1');
+      store.handleWebSocketMessage({
+        event_type: 'node_action_persisted',
+        payload: { payload: { canvas_id: 'canvas-1', session_id: 'session-1', persisted_nodes: [], persisted_edges: [] } }
+      } as any);
+      expect(store.isNodeExecuting('node-1')).toBe(false);
+    });
+
     it('selection actions should correctly manage selectedNodeId and selectedEdgeId', () => {
       const store = useCanvasStore();
       store.selectNode('n1');

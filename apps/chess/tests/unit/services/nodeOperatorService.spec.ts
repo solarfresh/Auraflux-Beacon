@@ -58,4 +58,24 @@ describe('nodeOperatorService', () => {
     await actions[0].onClick()
     expect(useCanvasStore().actionSessions.size).toBe(0)
   })
+
+  it('disables actions and blocks duplicate trigger while executing', async () => {
+    mockApiService.canvases.triggerNodeOperator.mockResolvedValue({ data: { status: 'accepted', sessionId: 'session-1' } })
+    const node = { id: 'node-1', label: 'Node 1', type: 'QUERY', status: 'ACTIVE' } as any
+    const actions = computeAvailableNodeActions(node, canvasId)
+    await actions[0].onClick()
+    await actions[0].onClick()
+    expect(mockApiService.canvases.triggerNodeOperator).toHaveBeenCalledTimes(1)
+    expect(computeAvailableNodeActions(node, canvasId)[0].disabled).toBe(true)
+    const other = { id: 'node-2', label: 'Node 2', type: 'QUERY', status: 'ACTIVE' } as any
+    expect(computeAvailableNodeActions(other, canvasId)[0].disabled).toBe(false)
+  })
+
+  it('clears executing state when trigger fails', async () => {
+    mockApiService.canvases.triggerNodeOperator.mockRejectedValue(new Error('API Fail'))
+    const node = { id: 'node-1', label: 'Node 1', type: 'QUERY', status: 'ACTIVE' } as any
+    const actions = computeAvailableNodeActions(node, canvasId)
+    await expect(actions[0].onClick()).rejects.toThrow('API Fail')
+    expect(useCanvasStore().isNodeExecuting('node-1')).toBe(false)
+  })
 })

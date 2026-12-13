@@ -12,6 +12,7 @@ export interface CanvasState {
   selectedEdgeId: ID | null;
   pendingPositions: Map<ID, { x: number; y: number }>;
   actionSessions: Map<string, ID>;
+  executingNodeIds: Set<ID>;
   isLoading: boolean;
   error: string | null;
 };
@@ -37,6 +38,7 @@ export const useCanvasStore = defineStore('canvas', {
     selectedEdgeId: null,
     pendingPositions: new Map<ID, { x: number; y: number }>(),
     actionSessions: new Map<string, ID>(),
+    executingNodeIds: new Set<ID>(),
     isLoading: false,
     error: null,
   }),
@@ -263,6 +265,10 @@ export const useCanvasStore = defineStore('canvas', {
         if (message && message.event_type === 'node_action_persisted' && message.payload) {
           const eventPayload = message.payload.payload;
           if (eventPayload && eventPayload.canvas_id === this.instance.id) {
+            if (eventPayload.session_id) {
+              const sourceNodeId = this.resolveActionSession(eventPayload.session_id);
+              if (sourceNodeId) this.clearNodeExecuting(sourceNodeId);
+            }
             if (eventPayload.persisted_nodes) {
               eventPayload.persisted_nodes.forEach((node: ConceptualNode) => {
                 if (
@@ -286,6 +292,15 @@ export const useCanvasStore = defineStore('canvas', {
     },
     persistViewPort() {
       apiService.canvases.updateGraph(this.instance.id, {viewport: this.instance.viewport});
+    },
+    markNodeExecuting(nodeId: ID) {
+      this.executingNodeIds.add(nodeId);
+    },
+    clearNodeExecuting(nodeId: ID) {
+      this.executingNodeIds.delete(nodeId);
+    },
+    isNodeExecuting(nodeId: ID): boolean {
+      return this.executingNodeIds.has(nodeId);
     },
     trackActionSession(sessionId: string, nodeId: ID) {
       this.actionSessions.set(sessionId, nodeId);
