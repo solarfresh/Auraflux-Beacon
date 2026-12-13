@@ -21,16 +21,22 @@ export function computeAvailableNodeActions(
   const isActive = node.status === 'ACTIVE';
 
   const triggerAction = async (actionType: ActionType) => {
+    const canvasStore = useCanvasStore()
+    if (canvasStore.isNodeExecuting(node.id)) return
+    canvasStore.markNodeExecuting(node.id)
     try {
       const response = await apiService.canvases.triggerNodeOperator(canvasId, node.id, {
         nodeId: node.id,
         actionType
       })
       if (response.data?.sessionId) {
-        useCanvasStore().trackActionSession(response.data.sessionId, node.id)
+        canvasStore.trackActionSession(response.data.sessionId, node.id)
+      } else {
+        canvasStore.clearNodeExecuting(node.id)
       }
       return response.data
     } catch (error) {
+      canvasStore.clearNodeExecuting(node.id)
       console.error('Failed to trigger operator:', error)
       throw error
     }
@@ -78,6 +84,6 @@ export function computeAvailableNodeActions(
 
   return actions.map(action => ({
     ...action,
-    disabled: !isActive
+    disabled: !isActive || useCanvasStore().isNodeExecuting(node.id)
   }));
 }
