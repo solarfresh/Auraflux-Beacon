@@ -5,6 +5,7 @@ import { NodeOperatorWebSocketEvent } from '@/interfaces/nodeOperator';
 import { DEFAULT_NODE_HEIGHT, DEFAULT_NODE_WIDTH, findNearestEmptyPosition } from '@/services/collisionService';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import { defineStore } from 'pinia';
+import { useToastStore } from '@auraflux/shared-core/stores/toast';
 
 export interface CanvasState {
   instance: CanvasViewInstance;
@@ -283,6 +284,14 @@ export const useCanvasStore = defineStore('canvas', {
               eventPayload.persisted_edges.forEach((edge: ConceptualEdge) => {
                 this.instance.conceptualEdges.push(edge);
               });
+            }
+            const toastStore = useToastStore();
+            if (String(message.payload.status).toLowerCase() === 'error') {
+              toastStore.danger('Execution failed. Please try again.');
+            } else if (eventPayload.persisted_nodes && eventPayload.persisted_nodes.length > 0) {
+              toastStore.success('New nodes created');
+            } else {
+              toastStore.info('No new nodes created');
             }
           }
         }

@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { mockApiService } from '@/tests/mocks/apiService'
 import { useCanvasStore } from '@/stores/canvas'
+import { useToastStore } from '@auraflux/shared-core/stores/toast'
 import { computeAvailableNodeActions } from '@/services/nodeOperatorService'
 import { InvalidNodeSelectionError, NodeOperatorNotSupportedError } from '@/errors/nodeOperator'
 
@@ -77,5 +78,6 @@ describe('nodeOperatorService', () => {
     const actions = computeAvailableNodeActions(node, canvasId)
     await expect(actions[0].onClick()).rejects.toThrow('API Fail')
     expect(useCanvasStore().isNodeExecuting('node-1')).toBe(false)
+    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Execution failed. Please try again.'])
   })
 })

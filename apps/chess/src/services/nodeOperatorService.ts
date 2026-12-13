@@ -5,6 +5,7 @@ import { ActionType } from '@/interfaces/nodeOperator'
 import type { ID } from '@auraflux/design-system/interfaces/core'
 import { ActionDefinition } from '@auraflux/design-system/interfaces/navs'
 import { useCanvasStore } from '@/stores/canvas'
+import { useToastStore } from '@auraflux/shared-core/stores/toast'
 
 export function computeAvailableNodeActions(
   node: ConceptualNode,
@@ -37,6 +38,7 @@ export function computeAvailableNodeActions(
       return response.data
     } catch (error) {
       canvasStore.clearNodeExecuting(node.id)
+      useToastStore().danger('Execution failed. Please try again.')
       console.error('Failed to trigger operator:', error)
       throw error
     }
