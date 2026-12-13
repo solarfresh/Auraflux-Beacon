@@ -287,11 +287,11 @@ export const useCanvasStore = defineStore('canvas', {
             }
             const toastStore = useToastStore();
             if (String(message.payload.status).toLowerCase() === 'error') {
-              toastStore.danger('執行失敗，請再試一次');
+              toastStore.danger('Execution failed. Please try again.');
             } else if (eventPayload.persisted_nodes && eventPayload.persisted_nodes.length > 0) {
-              toastStore.success('已產出新節點');
+              toastStore.success('New nodes created');
             } else {
-              toastStore.info('沒有產出新節點');
+              toastStore.info('No new nodes created');
             }
           }
         }

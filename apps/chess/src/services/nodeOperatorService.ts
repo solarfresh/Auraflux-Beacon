@@ -38,7 +38,7 @@ export function computeAvailableNodeActions(
       return response.data
     } catch (error) {
       canvasStore.clearNodeExecuting(node.id)
-      useToastStore().danger('執行失敗，請再試一次')
+      useToastStore().danger('Execution failed. Please try again.')
       console.error('Failed to trigger operator:', error)
       throw error
     }

@@ -78,6 +78,6 @@ describe('nodeOperatorService', () => {
     const actions = computeAvailableNodeActions(node, canvasId)
     await expect(actions[0].onClick()).rejects.toThrow('API Fail')
     expect(useCanvasStore().isNodeExecuting('node-1')).toBe(false)
-    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['執行失敗，請再試一次'])
+    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Execution failed. Please try again.'])
   })
 })

@@ -267,7 +267,7 @@ describe('Canvas Store', () => {
       store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'success', payload: { canvas_id: 'canvas-1', persisted_nodes: [{ id: 'n1', position: { x: 1, y: 1 } }], persisted_edges: [] } } } as any);
       store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'success', payload: { canvas_id: 'canvas-1', persisted_nodes: [], persisted_edges: [] } } } as any);
       store.handleWebSocketMessage({ event_type: 'node_action_persisted', payload: { status: 'error', payload: { canvas_id: 'canvas-1', error: 'boom' } } } as any);
-      expect(toastStore.toasts.map((toast) => toast.message)).toEqual(['已產出新節點', '沒有產出新節點', '執行失敗，請再試一次']);
+      expect(toastStore.toasts.map((toast) => toast.message)).toEqual(['New nodes created', 'No new nodes created', 'Execution failed. Please try again.']);
       expect(toastStore.toasts.map((toast) => toast.intent)).toEqual(['success', 'info', 'danger']);
     });
 
