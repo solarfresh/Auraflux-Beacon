@@ -6,6 +6,7 @@
       :node-types="nodeTypes"
       :edge-types="edgeTypes"
       :viewport="viewport"
+      only-render-visible-elements
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
       @pane-click="emit('pane-click')"
