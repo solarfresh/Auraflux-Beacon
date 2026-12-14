@@ -1,5 +1,5 @@
 import VConceptualEdge from '@/components/organisms/canvases/VConceptualEdge.vue';
-import { Position } from '@vue-flow/core';
+import { Position } from '@xyflow/vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 

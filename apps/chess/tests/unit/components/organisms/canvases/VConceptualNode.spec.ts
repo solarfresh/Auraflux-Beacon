@@ -2,8 +2,8 @@ import VConceptualNode from '@/components/organisms/canvases/VConceptualNode.vue
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@vue-flow/core', async () => {
-  const actual = await vi.importActual<any>('@vue-flow/core');
+vi.mock('@xyflow/vue', async () => {
+  const actual = await vi.importActual<any>('@xyflow/vue');
   return {
     ...actual,
     useVueFlow: () => ({
