@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VNodeHandle from '@/components/atoms/canvases/VNodeHandle.vue';
 
-// Mocking @vue-flow/core Handle
-vi.mock('@vue-flow/core', () => ({
+// Mocking @xyflow/vue Handle
+vi.mock('@xyflow/vue', () => ({
   Handle: {
     name: 'Handle',
     template: '<div class="mock-handle"></div>'
