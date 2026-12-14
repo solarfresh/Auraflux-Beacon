@@ -2,13 +2,13 @@ import VNodeHandle from '@/components/atoms/canvases/VNodeHandle.vue';
 import VNodeLabelContainer from '@/components/molecules/canvases/VNodeLabelContainer.vue';
 import VInput from '@auraflux/design-system/components/atoms/forms/VInput.vue';
 import type { NodeType } from '@/interfaces/canvases';
-import { Position } from '@vue-flow/core';
+import { Position } from '@xyflow/vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
-// Mocking @vue-flow/core Handle used by VNodeHandle
-vi.mock('@vue-flow/core', async () => {
-  const actual = await vi.importActual<any>('@vue-flow/core');
+// Mocking @xyflow/vue Handle used by VNodeHandle
+vi.mock('@xyflow/vue', async () => {
+  const actual = await vi.importActual<any>('@xyflow/vue');
   return {
     ...actual,
     Handle: {
