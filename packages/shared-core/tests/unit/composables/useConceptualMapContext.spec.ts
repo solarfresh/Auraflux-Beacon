@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { useConceptualMapContext } from '@auraflux/shared-core/composables/useConceptualMapContext';
-import type { Position } from '@vue-flow/core';
+type Position = 'top' | 'right' | 'bottom' | 'left';
 
 describe('useConceptualMapContext', () => {
   it('should initialize with default empty or base state', () => {
