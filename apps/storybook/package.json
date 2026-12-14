@@ -12,7 +12,7 @@
   "dependencies": {
     "@auraflux/design-system": "*",
     "@auraflux/storybook": "file:",
-    "vue": "^3.5.34"
+    "vue": "^3.5.44"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.5.6",
@@ -27,8 +27,8 @@
     "autoprefixer": "^10.5.4",
     "postcss": "^8.5.25",
     "storybook": "^10.5.6",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.4",
     "typescript": "^7.0.2",
-    "vite": "^8.0.16"
+    "vite": "^8.3.6"
   }
 }
