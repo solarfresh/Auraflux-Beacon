@@ -25,6 +25,8 @@
     "./constants/*": "./src/constants/*",
     "./interfaces/*": "./src/interfaces/*",
     "./services/*": "./src/services/*",
-    "./stores/*": "./src/stores/*"
+    "./stores/*": "./src/stores/*",
+    "./api/*": "./src/api/*",
+    "./config": "./src/config/index.ts"
   }
 }
