@@ -27,6 +27,7 @@
         >
           <template #node-default="{ node }">
             <VConceptualNode
+              v-memo="[node.data, node.selected, isEditing && canvasStore.selectedNodeId === node.id]"
               v-bind="node"
               :isEditing="isEditing && canvasStore.selectedNodeId === node.id"
               @update:isEditing="(val: boolean) => isEditing = val"
