@@ -65,7 +65,7 @@ export function computeAvailableNodeActions(
       break
     case 'QUERY':
       actions = [
-        { id: 'QueryExplore', label: 'Explore Forward', iconName: 'Cube', onClick: () => triggerAction('QueryExplore') },
+        { id: 'QueryExplore', label: 'Explore', iconName: 'Cube', onClick: () => triggerAction('QueryExplore') },
         { id: 'QueryProbe', label: 'Probe', iconName: 'MagnifyingGlass', onClick: () => triggerAction('QueryProbe') },
       ]
       break
