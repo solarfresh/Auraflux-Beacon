@@ -23,7 +23,7 @@
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "^26.1.2",
-    "@vitejs/plugin-vue": "^6.0.7",
+    "@vitejs/plugin-vue": "^6.0.10",
     "autoprefixer": "^10.5.4",
     "postcss": "^8.5.25",
     "storybook": "^10.5.6",
