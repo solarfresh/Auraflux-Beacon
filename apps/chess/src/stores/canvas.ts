@@ -124,7 +124,7 @@ export const useCanvasStore = defineStore('canvas', {
         });
 
         if (response && response.data) {
-          this.instance.conceptualEdges.push(response.data);
+          this.instance.conceptualEdges = [...this.instance.conceptualEdges, response.data];
         }
       } catch (error) {
         throw new Error('An unexpected error occurred during edge creation');
@@ -297,7 +297,7 @@ export const useCanvasStore = defineStore('canvas', {
             if (eventPayload.persisted_edges) {
               eventPayload.persisted_edges.forEach((edge: ConceptualEdge) => {
                 if (!this.instance.conceptualEdges.some(e => e.id === edge.id)) {
-                  this.instance.conceptualEdges.push(edge);
+                  this.instance.conceptualEdges = [...this.instance.conceptualEdges, edge];
                 }
               });
             }
@@ -368,10 +368,9 @@ export const useCanvasStore = defineStore('canvas', {
       try {
         const response = await apiService.canvases.updateEdge(this.instance.id as ID, edgeId, normalizedEdge);
         if (response && response.data) {
-          const index = this.instance.conceptualEdges.findIndex(e => e.id === response.data.id);
-          if (index !== -1) {
-            this.instance.conceptualEdges.splice(index, 1, response.data);
-          }
+          this.instance.conceptualEdges = this.instance.conceptualEdges.map(e =>
+            e.id === response.data.id ? response.data : e,
+          );
           return response.data;
         }
       } catch (error: any) {

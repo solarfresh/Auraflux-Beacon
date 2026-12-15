@@ -366,5 +366,20 @@ describe('Canvas Store', () => {
       expect(updatedEdge).toEqual({ id: 'e1', weight: 3 });
       expect(store.instance.conceptualEdges[0].weight).toBe(3);
     });
+
+    it('updateEdge replaces the edges array so handler changes remap', async () => {
+      const store = useCanvasStore();
+      store.instance.id = 'canvas-1';
+      store.instance.conceptualEdges = [{ id: 'e1', source: 'n1', target: 'n2', sourceHandle: 'h-old', targetHandle: 'h-t', weight: 1 } as any];
+      const before = store.instance.conceptualEdges;
+      vi.mocked(apiService.canvases.updateEdge).mockResolvedValueOnce({
+        data: { id: 'e1', source: 'n1', target: 'n3', sourceHandle: 'h-new', targetHandle: 'h-t2', weight: 1 },
+      } as any);
+
+      await store.updateEdge('e1', { source: 'n1', target: 'n3', sourceHandle: 'h-new', targetHandle: 'h-t2', weight: 1 } as any);
+      expect(store.instance.conceptualEdges).not.toBe(before);
+      expect(store.instance.conceptualEdges[0].sourceHandle).toBe('h-new');
+      expect(store.instance.conceptualEdges[0].target).toBe('n3');
+    });
   });
 });
