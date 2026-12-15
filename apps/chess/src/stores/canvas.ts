@@ -266,8 +266,8 @@ export const useCanvasStore = defineStore('canvas', {
         if (message && message.event_type === 'node_action_persisted' && message.payload) {
           const eventPayload = message.payload.payload;
           if (eventPayload && eventPayload.canvas_id === this.instance.id) {
-            if (eventPayload.session_id) {
-              const sourceNodeId = this.resolveActionSession(eventPayload.session_id);
+            if (eventPayload.sessionId) {
+              const sourceNodeId = this.resolveActionSession(eventPayload.sessionId);
               if (sourceNodeId) this.clearNodeExecuting(sourceNodeId);
             }
             if (eventPayload.persisted_nodes) {
