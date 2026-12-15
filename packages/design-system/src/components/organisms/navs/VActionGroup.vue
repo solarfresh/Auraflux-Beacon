@@ -4,29 +4,31 @@
       <VTooltip v-if="action.tooltip" :content="action.tooltip">
         <VButton
           :size="size"
-          :intent="intent"
+          :intent="action.intent ?? intent"
           :surface="surface"
+          :aria-label="action.label"
           :disabled="disabled || action.disabled"
           @click="handleAction(action)"
         >
           <template #icon>
             <VIcon :name="action.iconName" />
           </template>
-          {{ action.label }}
+          <template v-if="!action.iconOnly">{{ action.label }}</template>
         </VButton>
       </VTooltip>
       <VButton
         v-else
         :size="size"
-        :intent="intent"
+        :intent="action.intent ?? intent"
         :surface="surface"
+        :aria-label="action.label"
         :disabled="disabled || action.disabled"
         @click="handleAction(action)"
       >
         <template #icon>
           <VIcon :name="action.iconName" />
         </template>
-        {{ action.label }}
+        <template v-if="!action.iconOnly">{{ action.label }}</template>
       </VButton>
     </template>
     <VDropdownMenu

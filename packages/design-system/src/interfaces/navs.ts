@@ -1,3 +1,5 @@
+import type { IntentToken } from './theme';
+
 export interface LinkItem {
   label?: string;
   iconName?: string;
@@ -10,6 +12,8 @@ export interface ActionDefinition {
   label: string;
   iconName: string;
   tooltip?: string;
+  iconOnly?: boolean;
+  intent?: IntentToken;
   disabled?: boolean;
   onClick?: () => void;
 }

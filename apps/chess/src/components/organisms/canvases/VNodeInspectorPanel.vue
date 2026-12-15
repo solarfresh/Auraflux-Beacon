@@ -173,6 +173,7 @@ const baseActions = computed<ActionDefinition[]>(() => [
       label: 'Update',
       iconName: 'Check',
       tooltip: 'Save node changes',
+      iconOnly: true,
       disabled: !!labelError.value,
       onClick: submitUpdate
     },
@@ -181,6 +182,7 @@ const baseActions = computed<ActionDefinition[]>(() => [
       label: 'Dup',
       iconName: 'DocumentDuplicate',
       tooltip: 'Duplicate this node',
+      iconOnly: true,
       disabled: false,
       onClick: duplicateNode
     },
@@ -189,6 +191,8 @@ const baseActions = computed<ActionDefinition[]>(() => [
       label: 'Del',
       iconName: 'Trash',
       tooltip: 'Delete this node',
+      iconOnly: true,
+      intent: 'danger',
       disabled: false,
       onClick: deleteNode
     }

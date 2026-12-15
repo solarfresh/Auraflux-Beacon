@@ -51,4 +51,17 @@ describe('VActionGroup', () => {
     expect(tooltip.exists()).toBe(true);
     expect(tooltip.props('content')).toBe('Test Tooltip');
   });
+
+  it('iconOnly hides label text and per-action intent applies (US-018)', () => {
+    const actions: ActionDefinition[] = [
+      { id: 'delete', label: 'Del', iconName: 'Trash', tooltip: 'Delete', iconOnly: true, intent: 'danger' },
+      { id: 'update', label: 'Update', iconName: 'Check', tooltip: 'Save', iconOnly: true },
+    ];
+    const wrapper = mount(VActionGroup, { props: { actions } });
+    const buttons = wrapper.findAllComponents(VButton);
+    expect(wrapper.text()).not.toContain('Del');
+    expect(wrapper.text()).not.toContain('Update');
+    expect(buttons[0].props('intent')).toBe('danger');
+    expect(buttons[0].attributes('aria-label')).toBe('Del');
+  });
 });
