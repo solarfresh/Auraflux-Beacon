@@ -272,17 +272,33 @@ export const useCanvasStore = defineStore('canvas', {
             }
             if (eventPayload.persisted_nodes) {
               eventPayload.persisted_nodes.forEach((node: ConceptualNode) => {
-                if (
+                const needsPosition =
                   !node.position ||
-                  (node.position.x === 0 && node.position.y === 0)) {
-                  this.updateNode(node.id, { position: this.newNodePosition });
+                  (node.position.x === 0 && node.position.y === 0);
+                const existing = this.instance.conceptualNodes.get(node.id);
+                if (existing) {
+                  this.instance.conceptualNodes.set(node.id, {
+                    ...existing,
+                    ...node,
+                    position: needsPosition ? existing.position : node.position,
+                  });
+                } else {
+                  this.instance.conceptualNodes.set(node.id, {
+                    ...node,
+                    position: needsPosition ? this.newNodePosition : node.position,
+                  });
+                  if (needsPosition) {
+                    const placed = this.instance.conceptualNodes.get(node.id);
+                    if (placed) this.updateNode(node.id, { position: placed.position });
+                  }
                 }
-
               });
             }
             if (eventPayload.persisted_edges) {
               eventPayload.persisted_edges.forEach((edge: ConceptualEdge) => {
-                this.instance.conceptualEdges.push(edge);
+                if (!this.instance.conceptualEdges.some(e => e.id === edge.id)) {
+                  this.instance.conceptualEdges.push(edge);
+                }
               });
             }
             const toastStore = useToastStore();

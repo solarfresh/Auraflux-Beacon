@@ -240,6 +240,47 @@ describe('Canvas Store', () => {
       expect(store.instance.conceptualEdges[0].id).toBe('e-ws');
     });
 
+    it('handleWebSocketMessage adds persisted nodes so their edges can render', () => {
+      const store = useCanvasStore();
+      store.instance.id = 'canvas-1';
+      const wsMessage = {
+        event_type: 'node_action_persisted',
+        payload: {
+          status: 'success',
+          payload: {
+            canvas_id: 'canvas-1',
+            persisted_nodes: [
+              { id: 'n-new', label: 'New', position: { x: 10, y: 20 } },
+              { id: 'n-zero', label: 'Zero', position: { x: 0, y: 0 } },
+            ],
+            persisted_edges: [{ id: 'e-new', source: 'n-new', target: 'n-zero' }],
+          },
+        },
+      } as any;
+
+      store.handleWebSocketMessage(wsMessage);
+      expect(store.instance.conceptualNodes.get('n-new')?.position).toEqual({ x: 10, y: 20 });
+      const zero = store.instance.conceptualNodes.get('n-zero');
+      expect(zero).toBeDefined();
+      expect(zero?.position).not.toEqual({ x: 0, y: 0 });
+      expect(store.instance.conceptualEdges).toHaveLength(1);
+
+      store.handleWebSocketMessage(wsMessage);
+      expect(store.instance.conceptualNodes.size).toBe(2);
+      expect(store.instance.conceptualEdges).toHaveLength(1);
+    });
+
+    it('handleWebSocketMessage ignores other canvases', () => {
+      const store = useCanvasStore();
+      store.instance.id = 'canvas-1';
+      store.handleWebSocketMessage({
+        event_type: 'node_action_persisted',
+        payload: { status: 'success', payload: { canvas_id: 'other', persisted_nodes: [{ id: 'n-x', position: { x: 1, y: 1 } }], persisted_edges: [{ id: 'e-x' }] } },
+      } as any);
+      expect(store.instance.conceptualNodes.size).toBe(0);
+      expect(store.instance.conceptualEdges).toHaveLength(0);
+    });
+
     it('trackActionSession and resolveActionSession correlate session to node', () => {
       const store = useCanvasStore();
       store.trackActionSession('session-1', 'node-1');
