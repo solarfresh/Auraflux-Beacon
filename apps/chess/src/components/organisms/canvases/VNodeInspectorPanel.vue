@@ -9,10 +9,6 @@
     <template v-if="localNode">
       <VBox class="flex flex-col gap-2 pb-3" border="bottom" intent="neutral" surface="soft">
         <VTypography tag="h2" size="lg" weight="bold">{{ localNode.label || 'Untitled' }}</VTypography>
-        <VCluster spacing="xs">
-          <VBadge size="sm" intent="brand" surface="soft">{{ localNode.type }}</VBadge>
-          <VBadge size="sm" intent="neutral" surface="outline">{{ localNode.status }}</VBadge>
-        </VCluster>
         <VActionGroup v-if="props.nodeActions && props.nodeActions.length" :actions="props.nodeActions" size="sm" intent="brand" surface="solid" @action="handleAction" />
       </VBox>
 
@@ -68,13 +64,11 @@
 
 <script setup lang="ts">
 import type { ConceptualNode, NodeType } from '@/interfaces/canvases';
-import VBadge from '@auraflux/design-system/components/atoms/indicators/VBadge.vue';
 import VTypography from '@auraflux/design-system/components/atoms/indicators/VTypography.vue';
 import VInput from '@auraflux/design-system/components/atoms/forms/VInput.vue';
 import VSelect from '@auraflux/design-system/components/atoms/forms/VSelect.vue';
 import VTextarea from '@auraflux/design-system/components/atoms/forms/VTextarea.vue';
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
-import VCluster from '@auraflux/design-system/components/atoms/layout/VCluster.vue';
 import VFormField from '@auraflux/design-system/components/molecules/forms/VFormField.vue';
 import VEmptyState from '@auraflux/design-system/components/molecules/indicators/VEmptyState.vue';
 import VActionGroup from '@auraflux/design-system/components/organisms/navs/VActionGroup.vue';
