@@ -7,14 +7,12 @@
     "test:coverage": "vitest --config vitest.config.ts --coverage"
   },
   "dependencies": {
-    "@auraflux/shared-core": "file:",
     "axios": "^1.21.0",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
     "@vue/test-utils": "^2.5.1",
-    "npm-audit": "^0.0.3",
     "pinia": "^4.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
