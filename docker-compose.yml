@@ -28,9 +28,6 @@ services:
       - ./apps:/auraflux/apps
       - ./packages:/auraflux/packages
       - /auraflux/node_modules
-      - /auraflux/apps/auth/node_modules
-      - /auraflux/packages/design-system/node_modules
-      - /auraflux/packages/shared-core/node_modules
     networks:
       - auraflux_network
 
@@ -50,9 +47,6 @@ services:
       - ./apps:/auraflux/apps
       - ./packages:/auraflux/packages
       - /auraflux/node_modules
-      - /auraflux/apps/chess/node_modules
-      - /auraflux/packages/design-system/node_modules
-      - /auraflux/packages/shared-core/node_modules
     networks:
       - auraflux_network
 
