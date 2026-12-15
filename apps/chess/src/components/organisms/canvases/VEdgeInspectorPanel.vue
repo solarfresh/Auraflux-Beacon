@@ -101,6 +101,7 @@ const edgeActions = computed<ActionDefinition[]>(() => {
       label: 'Update',
       iconName: 'Check',
       tooltip: 'Save edge changes',
+      iconOnly: true,
       disabled: false,
       onClick: save
     },
@@ -109,6 +110,8 @@ const edgeActions = computed<ActionDefinition[]>(() => {
       label: 'Del',
       iconName: 'Trash',
       tooltip: 'Delete this edge',
+      iconOnly: true,
+      intent: 'danger',
       disabled: false,
       onClick: deleteEdge
     }

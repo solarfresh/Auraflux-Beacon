@@ -264,4 +264,27 @@ describe('VNodeInspectorPanel', () => {
     expect(wrapper.emitted('navigate:file')).toBeTruthy();
     expect(wrapper.emitted('navigate:file')?.[0]).toEqual(['file-123']);
   });
+
+  it('shows type and status once, in editable selects (US-024)', () => {
+    const node = { id: '1', label: 'Test Node', type: 'CONCEPT' as const, status: 'DRAFT' as const };
+    const wrapper = mount(VNodeInspectorPanel, {
+      props: { node },
+      global: {
+        stubs: {
+          VFormField: { template: '<div><slot /></div>' },
+          VInput: true,
+          VSelect: {
+            template: '<select :value="modelValue"><slot /></select>',
+            props: ['modelValue']
+          },
+          VTextarea: true,
+          VBox: { template: '<div><slot /></div>' },
+          VEmptyState: true
+        }
+      }
+    });
+    expect(wrapper.findAll('select')).toHaveLength(2);
+    expect(wrapper.text().match(/CONCEPT/g)).toHaveLength(1);
+    expect(wrapper.text().match(/DRAFT/g)).toHaveLength(1);
+  });
 });
