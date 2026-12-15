@@ -255,7 +255,7 @@ describe('Canvas Store', () => {
       store.trackActionSession('session-1', 'node-1');
       store.handleWebSocketMessage({
         event_type: 'node_action_persisted',
-        payload: { payload: { canvas_id: 'canvas-1', session_id: 'session-1', persisted_nodes: [], persisted_edges: [] } }
+        payload: { payload: { canvas_id: 'canvas-1', sessionId: 'session-1', persisted_nodes: [], persisted_edges: [] } }
       } as any);
       expect(store.isNodeExecuting('node-1')).toBe(false);
     });
