@@ -33,7 +33,7 @@ export interface NodeOperatorWebSocketEvent {
     status: ProcessStatus;
     payload: {
       canvas_id: ID;
-      session_id?: ID;
+      sessionId?: ID;
       persisted_nodes?: ConceptualNode[];
       persisted_edges?: ConceptualEdge[];
       error?: string;
@@ -48,7 +48,7 @@ export interface ErrorWebSocketPayload {
     status: ProcessStatus;
     payload: {
       canvas_id: ID;
-      session_id?: ID;
+      sessionId?: ID;
       error: string;
     };
   };
