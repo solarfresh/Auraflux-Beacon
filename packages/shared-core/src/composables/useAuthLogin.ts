@@ -4,7 +4,12 @@ import { useAuthStore } from '@auraflux/shared-core/stores/auth';
 
 export interface UseAuthLoginOptions {
   onSuccess?: () => void;
-  redirectTo?: string;
+  /**
+   * In-app route to push after a successful login.
+   * Pass `null` to skip the router redirect, e.g. when `onSuccess`
+   * performs a full navigation to another app.
+   */
+  redirectTo?: string | null;
 }
 
 export function useAuthLogin(options: UseAuthLoginOptions = {}) {
@@ -26,8 +31,9 @@ export function useAuthLogin(options: UseAuthLoginOptions = {}) {
       if (success) {
         options.onSuccess?.();
 
-        const targetPath = options.redirectTo ?? '/projects/';
-        await router.push(targetPath);
+        if (options.redirectTo !== null) {
+          await router.push(options.redirectTo ?? '/projects/');
+        }
       } else {
         error.value = 'Invalid username or password.';
       }

@@ -14,6 +14,8 @@ export default defineConfig({
     alias: {
       '@/tests': fileURLToPath(new URL('./tests', import.meta.url)),
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@auraflux/design-system': fileURLToPath(new URL('../../packages/design-system/src', import.meta.url)),
+      '@auraflux/shared-core': fileURLToPath(new URL('../../packages/shared-core/src', import.meta.url)),
     }
   },
   test: {

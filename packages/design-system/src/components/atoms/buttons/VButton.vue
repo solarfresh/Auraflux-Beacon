@@ -13,6 +13,7 @@
       // Size & Shape Mapping
       iconOnly ? sizeStyles.iconButton : sizeStyles.control,
     ]"
+    :type="type"
     :disabled="disabled || loading"
     v-bind="$attrs"
   >
