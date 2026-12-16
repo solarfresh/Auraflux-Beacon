@@ -13,7 +13,6 @@
       </VBox>
 
       <VBox class="flex flex-col gap-3">
-        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Content</VTypography>
         <VFormField label="Node Label" :error="labelError">
           <VInput v-model="localNode.label" @input="validateLabel" />
         </VFormField>
@@ -23,7 +22,7 @@
           </VSelect>
         </VFormField>
         <VFormField label="Content">
-          <VTextarea v-model="localNode.content" />
+          <VTextarea v-model="localNode.content" :auto-grow="true" />
         </VFormField>
         <VFormField v-if="localNode.type === 'RESOURCE'" label="Source Reference">
           <VChip
@@ -39,14 +38,12 @@
       </VBox>
 
       <VBox class="flex flex-col gap-3">
-        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Rationale</VTypography>
         <VFormField label="Rationale">
-          <VTextarea v-model="localNode.rationale" />
+          <VTextarea v-model="localNode.rationale" :auto-grow="true" />
         </VFormField>
       </VBox>
 
       <VBox class="flex flex-col gap-3">
-        <VTypography size="xs" weight="bold" intent="neutral" surface="ghost" class="uppercase">Status</VTypography>
         <VFormField label="Status">
           <VSelect v-model="localNode.status">
             <option v-for="s in entityStatuses" :key="s" :value="s">{{ s }}</option>
