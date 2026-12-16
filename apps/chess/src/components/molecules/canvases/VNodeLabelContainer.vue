@@ -31,7 +31,7 @@
       </VStack>
       <VStack v-if="content || status" class="footer" gap="xs">
         <VMarkdown v-if="content" :content="content" class="v-markdown" />
-        <VBadge v-if="status" size="sm" intent="neutral" surface="soft" class="v-badge">
+        <VBadge v-if="status" size="sm" intent="neutral" surface="soft" class="v-badge self-start">
           {{ status }}
         </VBadge>
       </VStack>
