@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import ProjectPage from '@/components/pages/ProjectPage.vue';
 import { useProjectStore } from '@/stores/project';
+import { useToastStore } from '@auraflux/shared-core/stores/toast';
 import { apiService } from '@/api/apiService';
 import VButton from '@auraflux/design-system/components/atoms/buttons/VButton.vue';
 import '@/tests/mocks/apiService';
@@ -64,13 +65,13 @@ describe('ProjectPage.spec.ts', () => {
     expect(store.projects.length).toBe(0);
   });
 
-  it('handles delete project error gracefully and sets error state', async () => {
+  it('handles delete project error gracefully and shows a toast', async () => {
     const store = useProjectStore();
     const deleteSpy = vi.spyOn(apiService.projects, 'delete').mockRejectedValueOnce(new Error('Network Error'));
 
     await expect(store.deleteProject('proj-error')).rejects.toThrow('Network Error');
 
-    expect(store.error).toBe('Network Error');
+    expect(useToastStore().toasts.some(t => t.intent === 'danger')).toBe(true);
     deleteSpy.mockRestore();
   });
 });
