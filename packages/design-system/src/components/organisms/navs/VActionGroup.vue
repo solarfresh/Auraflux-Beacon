@@ -7,12 +7,11 @@
           :intent="action.intent ?? intent"
           :surface="surface"
           :aria-label="action.label"
+          :icon-name="action.iconName"
+          :icon-only="action.iconOnly"
           :disabled="disabled || action.disabled"
           @click="handleAction(action)"
         >
-          <template #icon>
-            <VIcon :name="action.iconName" />
-          </template>
           <template v-if="!action.iconOnly">{{ action.label }}</template>
         </VButton>
       </VTooltip>
@@ -22,12 +21,11 @@
         :intent="action.intent ?? intent"
         :surface="surface"
         :aria-label="action.label"
+        :icon-name="action.iconName"
+        :icon-only="action.iconOnly"
         :disabled="disabled || action.disabled"
         @click="handleAction(action)"
       >
-        <template #icon>
-          <VIcon :name="action.iconName" />
-        </template>
         <template v-if="!action.iconOnly">{{ action.label }}</template>
       </VButton>
     </template>

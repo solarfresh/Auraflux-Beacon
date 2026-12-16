@@ -63,5 +63,16 @@ describe('VActionGroup', () => {
     expect(wrapper.text()).not.toContain('Update');
     expect(buttons[0].props('intent')).toBe('danger');
     expect(buttons[0].attributes('aria-label')).toBe('Del');
+    // iconOnly buttons must still render their icon svg
+    expect(wrapper.findAll('button svg').length).toBe(2);
+  });
+
+  it('renders icon svg alongside label for non-iconOnly actions', () => {
+    const actions: ActionDefinition[] = [
+      { id: 'explore', label: 'Explore', iconName: 'MagnifyingGlass' },
+    ];
+    const wrapper = mount(VActionGroup, { props: { actions } });
+    expect(wrapper.find('button svg').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Explore');
   });
 });
