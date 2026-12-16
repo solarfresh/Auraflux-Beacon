@@ -18,16 +18,28 @@ vi.mock('@xyflow/vue', async () => {
   };
 });
 
+const baseNodeProps = {
+  id: '1',
+  type: 'default',
+  selected: false,
+  selectable: true,
+  deletable: true,
+  draggable: true,
+  dragging: false,
+  zIndex: 0,
+  isConnectable: true,
+  positionAbsoluteX: 0,
+  positionAbsoluteY: 0,
+  connectable: true,
+  position: { x: 0, y: 0 },
+  dimensions: { width: 100, height: 100 },
+};
+
 describe('VConceptualNode', () => {
   it('should render correctly with props and emits', () => {
     const wrapper = mount(VConceptualNode as any, {
       props: {
-        id: '1',
-        type: 'default',
-        selected: false,
-        connectable: true,
-        position: { x: 0, y: 0 },
-        dimensions: { width: 100, height: 100 },
+        ...baseNodeProps,
         isEditing: true,
         data: {
           label: 'Test Node',
@@ -44,12 +56,7 @@ describe('VConceptualNode', () => {
   it('should emit update events correctly', async () => {
     const wrapper = mount(VConceptualNode as any, {
       props: {
-        id: '1',
-        type: 'default',
-        selected: false,
-        connectable: true,
-        position: { x: 0, y: 0 },
-        dimensions: { width: 100, height: 100 },
+        ...baseNodeProps,
         data: {
           label: 'Test Node',
           type: 'CONCEPT',
