@@ -365,6 +365,12 @@ export const useCanvasStore = defineStore('canvas', {
       const normalizedEdge = { ...edgeData, weight: validWeight };
       this.isLoading = true;
       this.error = null;
+      const previousEdge = this.instance.conceptualEdges.find(e => e.id === edgeId);
+      if (previousEdge) {
+        this.instance.conceptualEdges = this.instance.conceptualEdges.map(e =>
+          e.id === edgeId ? { ...e, ...normalizedEdge } : e,
+        );
+      }
       try {
         const response = await apiService.canvases.updateEdge(this.instance.id as ID, edgeId, normalizedEdge);
         if (response && response.data) {
@@ -374,6 +380,11 @@ export const useCanvasStore = defineStore('canvas', {
           return response.data;
         }
       } catch (error: any) {
+        if (previousEdge) {
+          this.instance.conceptualEdges = this.instance.conceptualEdges.map(e =>
+            e.id === edgeId ? previousEdge : e,
+          );
+        }
         this.error = error.message || 'Edge update failed';
         console.error('CanvasStore.updateEdge error:', error);
         throw error;

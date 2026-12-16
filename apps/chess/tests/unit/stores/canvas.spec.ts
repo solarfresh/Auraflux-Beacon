@@ -382,4 +382,28 @@ describe('Canvas Store', () => {
       expect(store.instance.conceptualEdges[0].target).toBe('n3');
     });
   });
+
+  it('updateEdge applies the new handle optimistically before the API responds', async () => {
+    const store = useCanvasStore();
+    store.instance.id = 'canvas-1';
+    store.instance.conceptualEdges = [{ id: 'e1', sourceHandle: 'h-old' } as any];
+    let resolveApi: (v: any) => void = () => {};
+    vi.mocked(apiService.canvases.updateEdge).mockImplementationOnce(
+      () => new Promise((resolve) => { resolveApi = resolve; }) as any,
+    );
+    const promise = store.updateEdge('e1', { sourceHandle: 'h-new' } as any);
+    expect((store.instance.conceptualEdges[0] as any).sourceHandle).toBe('h-new');
+    resolveApi({ data: { id: 'e1', sourceHandle: 'h-new' } });
+    await promise;
+    expect((store.instance.conceptualEdges[0] as any).sourceHandle).toBe('h-new');
+  });
+
+  it('updateEdge rolls back to the previous edge when the API fails', async () => {
+    const store = useCanvasStore();
+    store.instance.id = 'canvas-1';
+    store.instance.conceptualEdges = [{ id: 'e1', sourceHandle: 'h-old' } as any];
+    vi.mocked(apiService.canvases.updateEdge).mockRejectedValueOnce(new Error('API Fail'));
+    await expect(store.updateEdge('e1', { sourceHandle: 'h-new' } as any)).rejects.toThrow('API Fail');
+    expect((store.instance.conceptualEdges[0] as any).sourceHandle).toBe('h-old');
+  });
 });
