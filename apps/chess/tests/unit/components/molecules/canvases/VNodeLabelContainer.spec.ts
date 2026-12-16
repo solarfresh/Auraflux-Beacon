@@ -141,4 +141,11 @@ describe('VNodeLabelContainer', () => {
     await wrapper.trigger('dblclick');
     expect(wrapper.findComponent(VInput).exists()).toBe(false);
   });
+
+  it('status badge keeps inline width with self-start', () => {
+    const wrapper = mount(VNodeLabelContainer, {
+      props: { ...defaultProps, status: 'ACTIVE' }
+    });
+    expect(wrapper.find('.v-badge').classes()).toContain('self-start');
+  });
 });

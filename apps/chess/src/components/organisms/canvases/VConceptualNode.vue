@@ -8,7 +8,8 @@
       :status="props.data.status"
       :handles="props.data.handles"
       class="v-conceptual-node group transition-all"
-      :intent="props.selected ? 'brand' : nodeTheme.intent"
+      :class="{ 'ring-2 ring-indigo-500 shadow-lg': props.selected }"
+      :intent="nodeTheme.intent"
       :surface="nodeTheme.surface"
       rounded="lg"
       border="all"
@@ -19,7 +20,7 @@
     >
       <template #header>
         <VCluster justify="between" align="center">
-          <VTypography size="xs" weight="bold" intent="neutral" surface="soft" class="uppercase px-2 py-0.5 rounded">
+          <VTypography size="xs" weight="bold" :intent="nodeTheme.intent" surface="soft" class="uppercase px-2 py-0.5 rounded">
             {{ props.data.type }}
           </VTypography>
         </VCluster>
@@ -35,7 +36,8 @@
     :status="props.data.status"
     :handles="props.data.handles"
     class="v-conceptual-node group transition-all"
-    :intent="props.selected ? 'brand' : nodeTheme.intent"
+    :class="{ 'ring-2 ring-indigo-500 shadow-lg': props.selected }"
+    :intent="nodeTheme.intent"
     :surface="nodeTheme.surface"
     rounded="lg"
     border="all"
@@ -46,7 +48,7 @@
   >
     <template #header>
       <VCluster justify="between" align="center">
-        <VTypography size="xs" weight="bold" intent="neutral" surface="soft" class="uppercase px-2 py-0.5 rounded">
+        <VTypography size="xs" weight="bold" :intent="nodeTheme.intent" surface="soft" class="uppercase px-2 py-0.5 rounded">
           {{ props.data.type }}
         </VTypography>
       </VCluster>

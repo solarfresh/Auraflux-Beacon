@@ -73,4 +73,30 @@ describe('VConceptualNode', () => {
     expect(wrapper.emitted('update:label')).toBeTruthy();
     expect(wrapper.emitted('update:label')?.[0]).toEqual(['New Label']);
   });
+
+  it('keeps type intent on selection and emphasizes with ring instead', () => {
+    const wrapper = mount(VConceptualNode as any, {
+      props: {
+        ...baseNodeProps,
+        selected: true,
+        data: { label: 'Q', type: 'QUERY', status: 'ACTIVE' }
+      }
+    });
+    const container = wrapper.findComponent({ name: 'VNodeLabelContainer' });
+    // QUERY theme intent is warning; selection must not replace it with brand
+    expect(container.props('intent')).toBe('warning');
+    expect(container.classes()).toContain('ring-2');
+  });
+
+  it('type label intent follows node theme', () => {
+    const wrapper = mount(VConceptualNode as any, {
+      props: {
+        ...baseNodeProps,
+        data: { label: 'Q', type: 'QUERY', status: 'ACTIVE' }
+      }
+    });
+    const typography = wrapper.findAllComponents({ name: 'VTypography' })
+      .find(c => c.text() === 'QUERY');
+    expect(typography?.props('intent')).toBe('warning');
+  });
 });
