@@ -91,6 +91,13 @@ const labelY = computed(() => pathData.value[2]);
 // Icon plus text badge: the icon gives a shape anchor for scanning,
 // the text keeps the type readable without learning the mapping.
 // Unknown types fall back to a text-only badge.
+//
+// Deliberately not the VChip molecule (icon plus text): VChip size and
+// padding can shrink to xs, but its VBox-plus-typography structure has
+// a larger minimum font size than the xs badge, and edge labels need
+// the smallest possible footprint, so the badge is assembled from
+// VIcon plus VBadge atoms. If node types later need icon plus text as
+// well, re-evaluate extracting a shared molecule then.
 const TYPE_ICONS: Record<string, string> = {
   REF: 'Link',
   TRIGGERS: 'Bolt',
