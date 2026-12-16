@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import CanvasPage from '@/components/pages/CanvasPage.vue';
+import LandingPage from '@/components/pages/LandingPage.vue';
 import ProjectPage from '@/components/pages/ProjectPage.vue';
 import RepositoryPage from '@/components/pages/RepositoryPage.vue';
 
@@ -23,7 +24,7 @@ export const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'home',
-    component: ProjectPage,
+    component: LandingPage,
   },
 ]
 
