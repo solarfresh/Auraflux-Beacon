@@ -1,4 +1,5 @@
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
+import VTextarea from '@auraflux/design-system/components/atoms/forms/VTextarea.vue';
 import VActionGroup from '@auraflux/design-system/components/organisms/navs/VActionGroup.vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
@@ -286,5 +287,40 @@ describe('VNodeInspectorPanel', () => {
     expect(wrapper.findAll('select')).toHaveLength(2);
     expect(wrapper.text().match(/CONCEPT/g)).toHaveLength(1);
     expect(wrapper.text().match(/DRAFT/g)).toHaveLength(1);
+  });
+
+  it('shows each field label once and auto-grows content and rationale (US-038)', () => {
+    const node = { id: '1', label: 'Test Node', type: 'CONCEPT' as const, status: 'DRAFT' as const, content: 'Test Content', rationale: 'Test Rationale' };
+    const wrapper = mount(VNodeInspectorPanel, {
+      props: { node },
+      global: {
+        stubs: {
+          VFormField: {
+            template: '<div><label>{{ label }}</label><slot /></div>',
+            props: ['label', 'error']
+          },
+          VInput: true,
+          VSelect: {
+            template: '<select :value="modelValue"><slot /></select>',
+            props: ['modelValue']
+          },
+          VTextarea: {
+            template: '<textarea :value="modelValue"></textarea>',
+            props: ['modelValue', 'autoGrow']
+          },
+          VBox: { template: '<div><slot /></div>' },
+          VEmptyState: true
+        }
+      }
+    });
+
+    // No duplicate uppercase section headings above the field labels.
+    expect(wrapper.findAll('.uppercase')).toHaveLength(0);
+    const labels = wrapper.findAll('label').map((l) => l.text());
+    expect(labels).toEqual(['Node Label', 'Node Type', 'Content', 'Rationale', 'Status']);
+
+    const textareas = wrapper.findAllComponents(VTextarea);
+    expect(textareas).toHaveLength(2);
+    expect(textareas.every((t) => t.props('autoGrow') === true)).toBe(true);
   });
 });

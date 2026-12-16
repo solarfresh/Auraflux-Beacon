@@ -1,5 +1,6 @@
 <template>
   <textarea
+    ref="textareaRef"
     :id="id"
     :value="modelValue"
     :rows="rows"
@@ -22,13 +23,13 @@
       // Dynamic Interactive Focus Ring
       surfaceStyle.focus,
 
-      // Textarea Resize Control
-      resizeClasses,
+      // Textarea Resize Control (auto-grow owns the height instead)
+      autoGrow ? 'overflow-hidden resize-none' : resizeClasses,
 
       // Disabled State Override
       disabled ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed pointer-events-none' : ''
     ]"
-    @input="$emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
+    @input="handleInput"
   ></textarea>
 </template>
 
@@ -38,7 +39,7 @@
  * Multi-line text input component integrated with Attention/Intent/Surface architecture.
  * Aligned with VInput.vue for design system consistency.
  */
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type {
   RoundedToken,
   ComponentSizeToken,
@@ -70,6 +71,12 @@ export interface VTextareaProps {
   disabled?: boolean;
   /** Controls textarea resizability */
   resize?: 'none' | 'vertical' | 'horizontal' | 'both';
+  /**
+   * Grow height with content instead of scrolling internally, so a
+   * surrounding panel is the only scroll layer. Manual resize is
+   * disabled while auto-growing; `rows` remains the initial height.
+   */
+  autoGrow?: boolean;
 }
 
 const props = withDefaults(defineProps<VTextareaProps>(), {
@@ -81,11 +88,30 @@ const props = withDefaults(defineProps<VTextareaProps>(), {
   rounded: 'md',
   disabled: false,
   resize: 'vertical',
+  autoGrow: false,
 });
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
+
+const textareaRef = ref<HTMLTextAreaElement | null>(null);
+
+const adjustHeight = () => {
+  const el = textareaRef.value;
+  if (!props.autoGrow || !el) return;
+  // Reset first so shrinking content shrinks the textarea too.
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+};
+
+const handleInput = (event: Event) => {
+  emit('update:modelValue', (event.target as HTMLTextAreaElement).value);
+  adjustHeight();
+};
+
+onMounted(adjustHeight);
+watch(() => props.modelValue, () => nextTick(adjustHeight));
 
 const roundedStyles = computed(() => {
   return SHARED_ROUNDED_CLASSES[props.rounded] || SHARED_ROUNDED_CLASSES.md;
