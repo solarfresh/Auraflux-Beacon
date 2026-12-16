@@ -54,8 +54,8 @@ describe('VActionGroup', () => {
 
   it('iconOnly hides label text and per-action intent applies (US-018)', () => {
     const actions: ActionDefinition[] = [
-      { id: 'delete', label: 'Del', iconName: 'Trash', tooltip: 'Delete', iconOnly: true, intent: 'danger' },
-      { id: 'update', label: 'Update', iconName: 'Check', tooltip: 'Save', iconOnly: true },
+      { id: 'delete', label: 'Del', iconName: 'Trash', tooltip: 'Remove item', iconOnly: true, intent: 'danger' },
+      { id: 'update', label: 'Update', iconName: 'Check', tooltip: 'Confirm', iconOnly: true },
     ];
     const wrapper = mount(VActionGroup, { props: { actions } });
     const buttons = wrapper.findAllComponents(VButton);
