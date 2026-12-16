@@ -32,6 +32,9 @@ const mountEdge = (overrides: Record<string, any> = {}) =>
         BaseEdge: true,
         EdgeLabelRenderer: { template: '<div><slot /></div>' },
         VBox: { template: '<div><slot /></div>' },
+        VCluster: { template: '<div><slot /></div>' },
+        VBadge: { template: '<span class="v-badge-stub"><slot /></span>' },
+        VIcon: { props: ['name'], template: '<i class="v-icon-stub" :data-name="name" />' },
         VTypography: { template: '<span><slot /></span>' },
         VTooltip: {
           props: ['content'],
@@ -52,7 +55,8 @@ describe('VConceptualEdge', () => {
 
   it('shows type before label when both are present', () => {
     const wrapper = mountEdge({ label: 'supports' });
-    expect(wrapper.text()).toContain('REF · supports');
+    expect(wrapper.find('.v-badge-stub').text()).toContain('REF');
+    expect(wrapper.text()).toContain('supports');
   });
 
   it('shows rationale in a tooltip on hover', () => {
@@ -63,12 +67,30 @@ describe('VConceptualEdge', () => {
     const tooltip = wrapper.find('.v-tooltip-stub');
     expect(tooltip.exists()).toBe(true);
     expect(tooltip.attributes('data-content')).toBe('Because the evidence cites it');
-    expect(tooltip.text()).toContain('REF · supports');
+    expect(tooltip.text()).toContain('REF');
+    expect(tooltip.text()).toContain('supports');
   });
 
   it('renders no tooltip without rationale', () => {
     const wrapper = mountEdge({ label: 'supports' });
     expect(wrapper.find('.v-tooltip-stub').exists()).toBe(false);
-    expect(wrapper.text()).toContain('REF · supports');
+    expect(wrapper.find('.v-badge-stub').text()).toContain('REF');
+    expect(wrapper.text()).toContain('supports');
+  });
+
+  it.each([
+    ['REF', 'Link'],
+    ['TRIGGERS', 'Bolt'],
+    ['CONSTRAINS', 'LockClosed'],
+  ])('shows %s with the %s icon in the badge', (type, icon) => {
+    const wrapper = mountEdge({ data: { type, weight: 1 } });
+    expect(wrapper.find('.v-icon-stub').attributes('data-name')).toBe(icon);
+    expect(wrapper.find('.v-badge-stub').text()).toContain(type);
+  });
+
+  it('shows a text-only badge for unknown types', () => {
+    const wrapper = mountEdge({ data: { type: 'LINK', weight: 1 } });
+    expect(wrapper.find('.v-icon-stub').exists()).toBe(false);
+    expect(wrapper.find('.v-badge-stub').text()).toContain('LINK');
   });
 });
