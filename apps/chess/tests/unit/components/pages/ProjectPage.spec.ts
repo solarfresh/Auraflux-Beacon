@@ -27,6 +27,7 @@ describe('ProjectPage.spec.ts', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   it('renders project list and deletes a project successfully', async () => {

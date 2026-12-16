@@ -4,7 +4,7 @@ import VConceptualMapCanvas from '@/components/organisms/canvases/VConceptualMap
 
 describe('ConceptualMapCanvas.vue', () => {
   it('renders correctly with nodes and edges', () => {
-    const warnSpy = vi.spyOn(console, 'warn');
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const wrapper = mount(VConceptualMapCanvas, {
       props: {
         nodes: [{ id: '1', label: 'Test', type: 'CONCEPT' }],

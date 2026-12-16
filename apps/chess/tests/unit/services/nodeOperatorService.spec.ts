@@ -73,11 +73,14 @@ describe('nodeOperatorService', () => {
   })
 
   it('clears executing state when trigger fails', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     mockApiService.canvases.triggerNodeOperator.mockRejectedValue(new Error('API Fail'))
     const node = { id: 'node-1', label: 'Node 1', type: 'QUERY', status: 'ACTIVE' } as any
     const actions = computeAvailableNodeActions(node, canvasId)
     await expect(actions[0].onClick()).rejects.toThrow('API Fail')
     expect(useCanvasStore().isNodeExecuting('node-1')).toBe(false)
     expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Execution failed. Please try again.'])
+    expect(consoleSpy).toHaveBeenCalled()
+    consoleSpy.mockRestore()
   })
 })
