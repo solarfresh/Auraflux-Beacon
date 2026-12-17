@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { registerServiceTokenProvider } from '@auraflux/shared-core/api/apiClient';
 import { apiService } from '@auraflux/shared-core/api/apiService';
 
 import type { TokenInfo, User } from '@auraflux/shared-core/interfaces/user';
@@ -129,4 +130,16 @@ export const useAuthStore = defineStore('auth', {
     }
 
   }
+});
+// apiClient cannot import this store (auth -> apiService -> apiClient cycle),
+// so the store registers how service tokens are obtained. The provider runs
+// at request time, when Pinia is active.
+registerServiceTokenProvider(async (scope: string) => {
+  const authStore = useAuthStore();
+
+  if (await authStore.isServiceTokenExpired(scope)) {
+    await authStore.fetchServiceToken(scope);
+  }
+
+  return authStore.accessTokens[scope];
 });

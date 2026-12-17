@@ -1,6 +1,5 @@
 import { AuthEndpoints } from '@auraflux/shared-core/api/endpoints';
 import axios from 'axios';
-import { useAuthStore } from '@auraflux/shared-core/stores/auth';
 
 import type { FailedRequestQueueItem, ProcessQueueItem } from '@auraflux/shared-core/interfaces/api';
 import type { TokenInfo } from '@auraflux/shared-core/interfaces/user';
@@ -23,18 +22,31 @@ export const apiClient = axios.create({
  * Once a valid token is obtained, it attaches the token to the request's Authorization header.
  */
 
-async function checkOrRefreshTokenBeforeRequest(scope?: string): Promise<TokenInfo> {
-  const authStore = useAuthStore();
+/**
+ * Service tokens live in the auth store, but apiClient must not import it:
+ * auth store -> apiService -> apiClient would form a cycle. The auth store
+ * registers a provider callback instead, and apiClient only knows this
+ * contract. No provider registered is a wiring error, reported explicitly
+ * rather than silently sending the request without a token.
+ */
+export type ServiceTokenProvider = (scope: string) => Promise<TokenInfo | undefined>;
 
+let serviceTokenProvider: ServiceTokenProvider | null = null;
+
+export function registerServiceTokenProvider(provider: ServiceTokenProvider): void {
+  serviceTokenProvider = provider;
+}
+
+async function checkOrRefreshTokenBeforeRequest(scope?: string): Promise<TokenInfo | undefined> {
   if (!scope) {
     throw new Error('Service name is required for token management');
   }
 
-  if (await authStore.isServiceTokenExpired(scope)) {
-    await authStore.fetchServiceToken(scope);
+  if (!serviceTokenProvider) {
+    throw new Error('Service token provider is not registered');
   }
 
-  return authStore.accessTokens[scope];
+  return serviceTokenProvider(scope);
 }
 
 apiClient.interceptors.request.use(
