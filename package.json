@@ -5,9 +5,17 @@
     "apps/*",
     "packages/*"
   ],
+  "scripts": {
+    "dev": "npm run dev --workspace=auraflux_chess",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
   "devDependencies": {
+    "@typescript-eslint/parser": "^8.76.0",
     "@vue/compiler-sfc": "^3.5.44",
     "eslint": "^10.8.0",
-    "eslint-plugin-tailwindcss": "^4.2.0"
+    "eslint-plugin-tailwindcss": "^4.2.0",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "^3.4.3"
   }
 }

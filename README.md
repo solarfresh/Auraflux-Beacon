@@ -33,6 +33,10 @@ npm install
 npm run dev
 ```
 
+`npm run dev` starts the chess app. From the repository root,
+`npm run lint` runs ESLint and `npm run typecheck` runs `vue-tsc` in every
+workspace.
+
 Each app can also be run from its own directory. Backend services are
 configured per app through environment variables, so additional Auraflux
 services can be wired in as they appear.

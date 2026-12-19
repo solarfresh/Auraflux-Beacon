@@ -7,7 +7,8 @@
     "dev": "storybook dev -p 6006",
     "build": "storybook build -o dist",
     "preview": "vite preview --outDir dist --port 6006",
-    "test-story": "test-storybook"
+    "test-story": "test-storybook",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@auraflux/design-system": "*",
