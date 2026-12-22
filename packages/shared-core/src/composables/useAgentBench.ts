@@ -1,5 +1,3 @@
-import { useProviderStore } from '@auraflux/shared-core/stores/provider';
-import { storeToRefs } from 'pinia';
 import type { Ref } from 'vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -11,6 +9,11 @@ import type {
   PromptSchemaFormData,
 } from '@auraflux/design-system/interfaces/agents';
 import type { EntityStatus, ID } from '@auraflux/design-system/interfaces/core';
+import {
+  toModelOptions,
+  toProviderOptions,
+  useProvidersQuery,
+} from '@auraflux/shared-core/composables/useProviders';
 
 interface AgentBenchAdapter {
   /** Reactive reference to the currently selected agent entity */
@@ -53,9 +56,12 @@ const DEFAULT_EMBEDDING_CONFIG_DATA: EmbeddingFormData = {
 };
 
 export function useAgentBench(adapter: AgentBenchAdapter) {
-  const providerStore = useProviderStore();
-
-  const { providerOptions, isLoading: isProviderLoading } = storeToRefs(providerStore);
+  // Providers come from the shared query cache and load on mount; saving
+  // through the manager invalidates the same query, so bench options
+  // never read a stale store copy.
+  const providersQuery = useProvidersQuery();
+  const providerOptions = computed(() => toProviderOptions(providersQuery.data.value));
+  const isProviderLoading = providersQuery.isPending;
   const {
     currentAgent,
     agents = ref([]),
@@ -115,7 +121,7 @@ export function useAgentBench(adapter: AgentBenchAdapter) {
   });
 
   const modelOptions = computed(() => {
-    return providerStore.getModelOptionsByProviderId(activeProviderId.value || null);
+    return toModelOptions(providersQuery.data.value, activeProviderId.value || null);
   });
 
   // --- Helper Functions for Entity Synchronization ---
