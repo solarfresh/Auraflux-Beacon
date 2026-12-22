@@ -9,8 +9,8 @@ export const apiService = {
   auth: {
     agents: {
       models: {
-        get: (): Promise<AxiosResponse<ModelProvider[]>> => {
-          return apiClient.get(AuthEndpoints.agents.models.base());
+        get: (signal?: AbortSignal): Promise<AxiosResponse<ModelProvider[]>> => {
+          return apiClient.get(AuthEndpoints.agents.models.base(), { signal });
         },
         create: (payload: ModelProviderForm): Promise<AxiosResponse<ModelProvider>> => {
           return apiClient.post(AuthEndpoints.agents.models.base(), payload);

@@ -12,9 +12,10 @@ const AURAFLUX_CHESS_CLIENT_ID = config.AURAFLUX_CHESS_CLIENT_ID
 
 export const apiService = {
   projects: {
-    async get(tag?: string): Promise<AxiosResponse<Project[]>> {
+    async get(tag?: string, signal?: AbortSignal): Promise<AxiosResponse<Project[]>> {
       return apiClient.get<Project[]>(ChessEndpoints.projects.projectList(), {
         serviceScope: AURAFLUX_CHESS_CLIENT_ID,
+        signal,
         params: {
           ...(tag && { tag })
         }
