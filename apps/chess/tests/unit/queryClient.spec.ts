@@ -6,7 +6,7 @@ import {
   createQueryClient,
   QUERY_STALE_TIME_MS,
   shouldRetryQuery,
-} from '@/queryClient';
+} from '@/api/queryClient';
 import { resolveToast, toastTable } from '@auraflux/shared-core/errors/toastTable';
 import { useToastStore } from '@auraflux/shared-core/stores/toast';
 

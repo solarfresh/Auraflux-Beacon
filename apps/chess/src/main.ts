@@ -5,7 +5,7 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import App from './App.vue'
 import router from './router'
 import pinia from './stores'
-import { queryClient } from './queryClient'
+import { queryClient } from './api/queryClient'
 
 createApp(App)
   .use(pinia)
