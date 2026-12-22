@@ -1,32 +1,31 @@
+import { computed, ref } from 'vue';
+
 import type { ModelProvider, ModelProviderForm } from '@auraflux/design-system/interfaces/agents';
 import type { ID } from '@auraflux/design-system/interfaces/core';
-import { apiService } from '@auraflux/shared-core/api/apiService';
-import { ref } from 'vue';
+import {
+  useProvidersQuery,
+  useSaveProviderMutation,
+} from '@auraflux/shared-core/composables/useProviders';
 
 export interface ModelProviderManagerOptions {
   serverScope?: ID;
 }
 
+/**
+ * Provider list state comes from the TanStack Query cache; only modal
+ * state is local. Saving invalidates the providers query (see
+ * useSaveProviderMutation), so this manager and agent bench always read
+ * the same list instead of diverging copies.
+ */
 export function useModelProviderManager() {
-  const providers = ref<ModelProvider[]>([]);
+  const providersQuery = useProvidersQuery();
+  const saveProvider = useSaveProviderMutation();
+
   const selectedProvider = ref<ModelProvider | null>(null);
   const isModalOpen = ref(false);
   const isNew = ref(true);
-  const isLoading = ref(false);
 
-  const fetchAll = async () => {
-    isLoading.value = true;
-    try {
-      const response  = await apiService.auth.agents.models.get();
-      if (response.data) {
-        providers.value = response.data;
-      } else {
-        console.warn('No data received from the API when fetching model providers.');
-      }
-    } finally {
-      isLoading.value = false;
-    }
-  };
+  const providers = computed<ModelProvider[]>(() => providersQuery.data.value ?? []);
 
   const openCreateModal = () => {
     selectedProvider.value = null;
@@ -35,7 +34,7 @@ export function useModelProviderManager() {
   };
 
   const openEditModal = (providerId: ID) => {
-    const target = providers.value.find((p) => p.id === providerId);
+    const target = providers.value.find((provider) => provider.id === providerId);
     if (target) {
       selectedProvider.value = { ...target };
       isNew.value = false;
@@ -49,26 +48,14 @@ export function useModelProviderManager() {
   };
 
   const handleSave = async (providerData: ModelProviderForm) => {
-    isLoading.value = true;
     try {
-      const payload = {
-        ...providerData,
-      }
-      const response = await apiService.auth.agents.models.create(payload);
-      if (response.data) {
-        if (isNew.value) {
-          providers.value.push(response.data);
-        } else {
-          const index = providers.value.findIndex((p) => p.id === response.data.id);
-          if (index !== -1) providers.value[index] = response.data;
-        }
-      } else {
-        console.warn('No data received from the API when saving model provider.');
-      }
-
+      await saveProvider.mutateAsync({ ...providerData });
       closeModal();
-    } finally {
-      isLoading.value = false;
+    } catch {
+      // The global toast policy already reports the failure through the
+      // toast table, and the modal stays open so the user can correct and
+      // retry. The mutation itself still rejects; this UI layer
+      // deliberately does not rethrow into the view emit chain.
     }
   };
 
@@ -77,8 +64,10 @@ export function useModelProviderManager() {
     selectedProvider,
     isModalOpen,
     isNew,
-    isLoading,
-    fetchAll,
+    isPending: providersQuery.isPending,
+    isFetching: providersQuery.isFetching,
+    isSaving: saveProvider.isPending,
+    refetch: providersQuery.refetch,
     openCreateModal,
     openEditModal,
     closeModal,
