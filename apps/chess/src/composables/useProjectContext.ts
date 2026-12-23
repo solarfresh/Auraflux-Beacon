@@ -3,32 +3,34 @@
  * @description Encapsulates context management and synchronization for Project, Repository, and Canvas.
  */
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { useQueryClient } from '@tanstack/vue-query';
 import { useCanvasStore } from '@/stores/canvas';
-import { useProjectStore } from '@/stores/project';
 import { useRepositoryStore } from '@/stores/repository';
+import { projectsQueryOptions, useProjects } from '@/composables/useProjects';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 import type { ConceptualNode } from '@/interfaces/canvases';
 
 export function useProjectContext() {
   const route = useRoute();
   const canvasStore = useCanvasStore();
-  const projectStore = useProjectStore();
   const repositoryStore = useRepositoryStore();
+  const queryClient = useQueryClient();
+  const projectsQuery = useProjects();
+
+  // Project selection is local to this context instance: the route param
+  // wins, and syncContext records the id it was asked to sync as fallback.
+  // There is no global Pinia selection anymore (the project store is gone).
+  const selectedProjectId = ref<ID | null>(null);
 
   const projectId = computed<ID | null>(() => {
-    return (route.params.projectId as ID) || projectStore.currentProjectId || null;
+    return (route.params.projectId as ID) || selectedProjectId.value || null;
   });
 
   const currentProject = computed(() => {
     if (!projectId.value) return null;
-    let project = projectStore.projectMap.get(projectId.value) || null;
-    if (!project && projectStore.projects.length === 0 && !projectStore.isLoading) {
-      // Defensive fallback: trigger fetchProjects if store is empty
-      projectStore.fetchProjects();
-    }
-    return project;
+    return projectsQuery.data.value?.find((project) => project.id === projectId.value) || null;
   });
 
   const repositoryId = computed<ID | null>(() => {
@@ -50,10 +52,15 @@ export function useProjectContext() {
 
   const syncContext = async (newProjectId?: ID) => {
     if (newProjectId) {
-      await projectStore.setCurrentProjectId(newProjectId);
+      selectedProjectId.value = newProjectId;
     }
-    if (projectStore.projects.length === 0) {
-      await projectStore.fetchProjects();
+    try {
+      // Same query key as the observer above: dedupes with an in-flight
+      // request and respects staleTime instead of refetching on every sync.
+      await queryClient.fetchQuery(projectsQueryOptions());
+    } catch {
+      // The global QueryClient policy already surfaced the failure as a
+      // toast; route-provided repository/canvas ids must keep working.
     }
     const activeRepoId = repositoryId.value;
     if (activeRepoId) {
@@ -107,7 +114,6 @@ export function useProjectContext() {
     repositoryId,
     canvasId,
     canvasStore,
-    projectStore,
     repositoryStore,
     syncContext,
     uploadNodeSourceRef,

@@ -75,8 +75,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
-import { useProjectStore } from '@/stores/project';
+import { ref, reactive, computed } from 'vue';
+import { useCreateProject } from '@/composables/useProjects';
 
 // Components
 import VModal from '@auraflux/design-system/components/molecules/indicators/VModal.vue';
@@ -93,8 +93,8 @@ import type { Project } from '@/interfaces/project';
 const props = defineProps<{ project: Project; isNew?: boolean; isOpen: boolean }>();
 const emit = defineEmits(['confirm', 'cancel']);
 
-const projectStore = useProjectStore();
-const isSubmitting = ref(false);
+const createProject = useCreateProject();
+const isSubmitting = computed(() => createProject.isPending.value);
 
 const localProject = ref({ ...props.project });
 
@@ -117,19 +117,18 @@ const submitForm = async () => {
   }
 
   errors.name = '';
-  isSubmitting.value = true;
 
   try {
     if (props.isNew) {
-      await projectStore.createProject(localProject.value);
+      await createProject.mutateAsync(localProject.value);
     }
 
     emit('confirm');
     handleClose();
-  } catch (e) {
-    console.error('Failed to create project', e);
-  } finally {
-    isSubmitting.value = false;
+  } catch {
+    // The global QueryClient policy already surfaced the failure as a
+    // toast; keep the modal open with the entered values so the user can
+    // fix or retry instead of losing the form.
   }
 };
 </script>

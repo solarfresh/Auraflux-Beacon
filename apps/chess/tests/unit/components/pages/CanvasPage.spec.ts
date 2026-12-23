@@ -11,6 +11,15 @@
  */
 
 import { createPinia, setActivePinia } from 'pinia';
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+import { config } from '@vue/test-utils';
+
+// CanvasPage consumes useProjectContext, which reads projects through
+// TanStack Query; the real app installs VueQueryPlugin in main.ts, so the
+// spec mounts must provide a client too (T04 projects migration).
+config.global.plugins = [
+  [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }],
+];
 
 import VConceptualMapCanvas from '@/components/organisms/canvases/VConceptualMapCanvas.vue';
 import VNodeInspectorPanel from '@/components/organisms/canvases/VNodeInspectorPanel.vue';
