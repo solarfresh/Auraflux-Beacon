@@ -118,11 +118,9 @@ import ChunkCard from '@/components/organisms/repositories/RepositoryChunkCard.v
 
 import type { ID } from '@auraflux/design-system/interfaces/core';
 
-import { useProjectStore } from '@/stores/project';
 import { useRepositoryStore } from '@/stores/repository';
 import { useProjectContext } from '@/composables/useProjectContext';
 
-const projectStore = useProjectStore();
 const repositoryStore = useRepositoryStore();
 const route = useRoute();
 const { projectId, repositoryId, syncContext } = useProjectContext();

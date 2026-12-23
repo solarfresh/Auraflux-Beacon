@@ -13,7 +13,35 @@
           />
         </VBox>
 
-        <VBox v-if="hasProjects || isFiltering" class="max-w-7xl mx-auto w-full px-6">
+        <VBox v-if="isPending" class="max-w-7xl mx-auto w-full px-6 pt-16">
+          <VEmptyState
+            title="Loading projects"
+            description="Your workspaces are on their way."
+            icon="FolderPlus"
+          />
+        </VBox>
+
+        <VBox
+          v-else-if="isError && !projects"
+          class="max-w-7xl mx-auto w-full px-6 pt-16"
+        >
+          <VEmptyState
+            title="Failed to load projects"
+            description="Something went wrong while loading your workspaces."
+            icon="FolderPlus"
+          >
+            <template #actions>
+              <VButton
+                attention="primary"
+                @click="refetch()"
+              >
+                Retry
+              </VButton>
+            </template>
+          </VEmptyState>
+        </VBox>
+
+        <VBox v-else-if="hasProjects" class="max-w-7xl mx-auto w-full px-6">
           <VGrid cols="1 sm:2 lg:3 xl:4" gap="lg">
             <VInteractivePlaceholder
               intent="neutral"
@@ -36,12 +64,20 @@
                   intent="danger"
                   surface="ghost"
                   size="sm"
-                  :loading="projectStore.isLoading"
+                  :loading="isDeleting(project.id)"
+                  :disabled="isDeleting(project.id)"
                   @click.stop="deleteProject(project.id)"
                 />
               </template>
             </ProjectCard>
           </VGrid>
+
+          <VEmptyState
+            v-if="filteredProjects.length === 0"
+            title="No projects match this filter"
+            description="Try a different status filter to see your other workspaces."
+            icon="FolderPlus"
+          />
         </VBox>
 
         <VBox
@@ -71,9 +107,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useProjectStore } from '@/stores/project';
+import { useProjects, useDeleteProject } from '@/composables/useProjects';
 
 // Layout Atoms
 import VBox from '@auraflux/design-system/components/atoms/layout/VBox.vue';
@@ -90,7 +126,8 @@ import type { Project } from '@/interfaces/project';
 import type { ID } from '@auraflux/design-system/interfaces/core';
 
 const router = useRouter();
-const projectStore = useProjectStore();
+const { data, isPending, isError, refetch } = useProjects();
+const deleteProjectMutation = useDeleteProject();
 
 const localProject = ref<Project>({
   id: '',
@@ -104,20 +141,19 @@ const localProject = ref<Project>({
 });
 
 // --- State Management ---
-const isFiltering = ref(false);
 const isEditModalOpen = ref(false);
 const selectorState = ref<ProjectSelectorState>({
   filter: 'LOCKED',
   sorter: 'EDITED'
 });
 
-const filteredProjects = computed((): Project[] => {
-  let list = projectStore.projects;
+const projects = computed(() => data.value);
 
-  isFiltering.value = false;
+const filteredProjects = computed((): Project[] => {
+  let list = projects.value ?? [];
+
   // Filter Logic
   if (selectorState.value.filter !== 'ALL') {
-    isFiltering.value = true;
     list = list.filter(p => p.status === selectorState.value.filter);
   }
 
@@ -129,9 +165,16 @@ const filteredProjects = computed((): Project[] => {
   });
 });
 
-const hasProjects = computed(() => projectStore.projects.length > 0);
+const hasProjects = computed(() => (projects.value?.length ?? 0) > 0);
 
-const handleProjectEditting = async () => {
+const isDeleting = (id: ID) =>
+  deleteProjectMutation.isPending.value && deleteProjectMutation.variables.value === id;
+
+// The modal owns the create mutation; confirm only closes and resets the
+// form. (Previously this handler fired a second create with a blank
+// payload, so one submit produced two POSTs.)
+const handleProjectEditting = () => {
+  isEditModalOpen.value = false;
   localProject.value = {
     id: '',
     name: '',
@@ -142,11 +185,15 @@ const handleProjectEditting = async () => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   }
-  projectStore.createProject(localProject.value);
 };
 
 const deleteProject = async (id: ID) => {
-  await projectStore.deleteProject(id);
+  try {
+    await deleteProjectMutation.mutateAsync(id);
+  } catch {
+    // The global QueryClient policy already surfaced the failure as a
+    // toast; the list is unchanged because the mutation did not invalidate.
+  }
 };
 
 const navigateToProject = (project: Project) => {
