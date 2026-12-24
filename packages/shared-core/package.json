@@ -21,7 +21,8 @@
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
-    "@tanstack/vue-query": "^5.108.9"
+    "@tanstack/vue-query": "^5.108.9",
+    "pinia": "^4.1.0"
   },
   "exports": {
     "./composables/*": "./src/composables/*",
